@@ -1,0 +1,594 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Page compare</title>
+    <!-- Never edit a copy of this page by hand: page-compare-viz rewrites data.js and img/ on every run. -->
+    <meta name="viz:posture" content="local" />
+    <meta name="viz:listed" content="unlisted" />
+    <meta name="viz:title" content="Page compare (page-compare-viz)" />
+    <meta
+      name="viz:description"
+      content="One web page from several sources (live, PR preview, mockup, local), compared section by section."
+    />
+    <meta
+      name="viz:tests"
+      content="smoke: renders captured screenshots from data.js; its inputs are the pickers and the section rail"
+    />
+    <link rel="stylesheet" href="/_kit/viz-kit.css" />
+    <style>
+      body {
+        height: auto;
+        min-height: 100vh;
+      }
+      .top {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 22px;
+        align-items: center;
+        padding: 12px 18px;
+        border-bottom: 1px solid var(--border);
+        position: sticky;
+        top: 0;
+        background: var(--bg);
+        z-index: 3;
+      }
+      .top h1 {
+        font-size: 18px;
+        margin: 0;
+      }
+      /* Mode, viewport and setup sit together at the right end of the header. */
+      .tools {
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        margin-left: auto;
+      }
+      .group {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        flex-wrap: wrap;
+        font-size: 13px;
+      }
+      .group > span {
+        color: var(--muted);
+        margin-right: 2px;
+      }
+      .group button {
+        font: inherit;
+        font-size: 13px;
+        padding: 6px 12px;
+        border-radius: 6px;
+        border: 1px solid var(--border);
+        background: var(--panel);
+        color: var(--text);
+        cursor: pointer;
+      }
+      .seg {
+        gap: 0;
+      }
+      .seg button {
+        border-radius: 0;
+        margin-left: -1px;
+      }
+      .seg button:first-of-type {
+        border-radius: 6px 0 0 6px;
+      }
+      .seg button:last-of-type {
+        border-radius: 0 6px 6px 0;
+      }
+      .icons button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 36px;
+        height: 32px;
+        padding: 0 8px;
+        font-size: 17px;
+        line-height: 1;
+      }
+      .pickbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 22px;
+        align-items: center;
+        padding: 14px 18px 0;
+      }
+      .pickbar[hidden] {
+        display: none;
+      }
+      /* Swipe and diff: Left at the left edge, Right at the right edge, each over the picture it picks. */
+      .pickbar.ends {
+        justify-content: space-between;
+      }
+      .caps.ends .cap:last-child {
+        text-align: right;
+      }
+      .group .ord {
+        display: inline-grid;
+        place-items: center;
+        min-width: 18px;
+        height: 18px;
+        margin-right: 6px;
+        border-radius: 99px;
+        background: var(--sc, var(--accent));
+        color: #111;
+        font-size: 11px;
+      }
+      .group button[draggable="true"] {
+        cursor: grab;
+      }
+      .group button.dragging {
+        opacity: 0.4;
+      }
+      .group button.over {
+        outline: 2px dashed var(--sc, var(--accent));
+        outline-offset: 2px;
+      }
+      .group button:hover {
+        background: var(--panel-2);
+      }
+      .group button[aria-pressed="true"] {
+        border-color: var(--sc, var(--accent));
+        background: var(--panel-2);
+        box-shadow: inset 0 -3px 0 var(--sc, var(--accent));
+      }
+      .main {
+        display: grid;
+        grid-template-columns: 300px 1fr;
+        gap: 0;
+      }
+      .rail {
+        border-right: 1px solid var(--border);
+        padding: 10px 0;
+        position: sticky;
+        top: var(--toph, 92px);
+        align-self: start;
+        max-height: calc(100vh - var(--toph, 92px));
+        overflow: auto;
+      }
+      .rail h2 {
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--muted);
+        margin: 4px 16px 8px;
+      }
+      .row {
+        display: grid;
+        grid-template-columns: 18px 1fr auto 52px;
+        align-items: center;
+        gap: 2px 8px;
+        padding: 7px 16px 7px 12px;
+        cursor: pointer;
+        font-size: 13px;
+      }
+      .row:hover {
+        background: var(--panel);
+      }
+      .row input {
+        margin: 0;
+        accent-color: var(--accent);
+        cursor: pointer;
+      }
+      .row.whole {
+        background: var(--panel);
+        font-weight: 600;
+        font-size: 14px;
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 10px;
+        margin-bottom: 4px;
+      }
+      .row .sub {
+        grid-column: 2 / -1;
+        font-weight: 400;
+        font-size: 13px;
+        color: var(--text);
+        opacity: 0.8;
+      }
+      /* Unticked: still readable, but the bar goes grey so only ticked sections read as in play. */
+      .kids .row:has(input:not(:checked)) .bar i {
+        background: var(--faint) !important;
+      }
+      .kids .row:has(input:not(:checked)) .pct {
+        color: var(--faint);
+      }
+      .flipnow {
+        font-size: 15px;
+        margin: 6px 0 8px;
+      }
+      .flipnow b {
+        background: var(--sc);
+        color: #0d1117;
+        font-size: 14px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        padding: 3px 10px;
+        border-radius: 4px;
+        margin: 0 4px;
+      }
+      .flipnow .hint {
+        font-size: 13px;
+      }
+      .setup ::placeholder {
+        color: var(--text);
+        opacity: 0.7;
+      }
+      .setup td .sw[style*="transparent"] {
+        border: 1px dashed var(--text);
+        box-sizing: border-box;
+      }
+      .kids {
+        margin-left: 34px;
+        border-left: 2px solid var(--faint);
+      }
+      .row .solo {
+        font: inherit;
+        font-size: 11px;
+        padding: 1px 7px;
+        border-radius: 4px;
+        border: 1px solid var(--border);
+        background: var(--panel-2);
+        color: var(--text);
+        cursor: pointer;
+        opacity: 0;
+      }
+      .row:hover .solo,
+      .row .solo:focus-visible {
+        opacity: 1;
+      }
+      .row .lab {
+        overflow-wrap: anywhere;
+      }
+      .row .pct {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+        color: var(--text);
+      }
+      .row .bar {
+        grid-column: 2 / -1;
+        height: 6px;
+        border-radius: 3px;
+        background: var(--border);
+        position: relative;
+        overflow: hidden;
+      }
+      .row .bar i {
+        position: absolute;
+        inset: 0 auto 0 0;
+        border-radius: 3px;
+      }
+      .row .only {
+        grid-column: 2 / -1;
+        font-size: 12.5px;
+        color: var(--warn);
+      }
+      .row .note {
+        grid-column: 2 / -1;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .work {
+        min-width: 0;
+      }
+      .stage {
+        padding: 12px 18px 60px;
+        min-width: 0;
+      }
+      .caps {
+        display: grid;
+        gap: 10px;
+        margin-bottom: 8px;
+        font-size: 13px;
+      }
+      .cap {
+        overflow-wrap: anywhere;
+      }
+      .cap b {
+        color: var(--sc);
+      }
+      .cap a {
+        color: var(--muted);
+      }
+      .grid {
+        display: grid;
+        gap: 10px;
+        align-items: start;
+      }
+      canvas {
+        width: 100%;
+        height: auto;
+        display: block;
+        border-radius: 4px;
+        border: 1px solid var(--border);
+        background: #fff;
+      }
+      .phone canvas {
+        max-width: 390px;
+        margin: 0 auto;
+      }
+      /* Swipe and flip: centre the frame, not the picture, so the clipped left picture can't drift and the border hugs it. */
+      .phone .swipeframe,
+      .phone .flip {
+        max-width: 390px;
+        margin: 0 auto;
+      }
+      .phone .swipeframe canvas,
+      .phone .flip canvas {
+        margin: 0;
+      }
+      .swipeframe {
+        position: relative;
+        cursor: ew-resize;
+        user-select: none;
+        touch-action: none;
+      }
+      .swipe {
+        position: relative;
+      }
+      .swipe .over {
+        position: absolute;
+        inset: 0 auto 0 0;
+        overflow: hidden;
+      }
+      .swipe .over canvas {
+        width: var(--full);
+        max-width: none;
+      }
+      .swipeframe > .bar {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: 3px;
+        margin-left: -1px;
+        background: #fff;
+        box-shadow: 0 0 0 1px #0008;
+        z-index: 2;
+        pointer-events: none;
+      }
+      .track {
+        position: sticky;
+        top: var(--toph, 0);
+        z-index: 2;
+        display: flex;
+        height: 30px;
+        margin-bottom: 6px;
+        border-radius: 6px 6px 0 0;
+        overflow: hidden;
+      }
+      .seg {
+        display: flex;
+        align-items: center;
+        overflow: hidden;
+        white-space: nowrap;
+        font: 700 12px var(--sans);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: #0d1117;
+        background: var(--sc);
+      }
+      .seg span {
+        padding: 0 10px;
+      }
+      .seg.left {
+        flex: none;
+      }
+      .seg.right {
+        flex: 1;
+        justify-content: flex-end;
+      }
+      .seg.full {
+        flex: 1;
+        justify-content: center;
+      }
+      .flip {
+        cursor: pointer;
+        border: 6px solid var(--sc);
+        border-radius: 6px;
+      }
+      .flip canvas {
+        border: 0;
+        border-radius: 0;
+      }
+      .hint {
+        color: var(--muted);
+        font-size: 13px;
+        margin: 6px 0;
+      }
+      .legend {
+        display: flex;
+        gap: 16px;
+        font-size: 12px;
+        color: var(--muted);
+        margin: 8px 0;
+        flex-wrap: wrap;
+      }
+      .legend i {
+        display: inline-block;
+        width: 11px;
+        height: 11px;
+        border-radius: 2px;
+        vertical-align: -1px;
+        margin-right: 5px;
+      }
+      .flip .track {
+        border-radius: 0;
+      }
+      .setup {
+        max-width: 1400px;
+      }
+      .setup td:nth-child(2) {
+        width: 42%;
+      }
+      .setup h2 {
+        margin: 0 0 4px;
+        font-size: 18px;
+      }
+      .setup table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 13px;
+        margin: 12px 0 18px;
+      }
+      .setup th,
+      .setup td {
+        text-align: left;
+        vertical-align: top;
+        padding: 8px 10px;
+        border-bottom: 1px solid var(--border);
+      }
+      .setup th {
+        color: var(--muted);
+        font-weight: 600;
+      }
+      .setup td b {
+        color: var(--sc);
+        white-space: nowrap;
+      }
+      .setup .sw {
+        display: inline-block;
+        width: 11px;
+        height: 11px;
+        border-radius: 2px;
+        background: var(--sc);
+        margin-right: 6px;
+        vertical-align: -1px;
+      }
+      .setup .from {
+        overflow-wrap: anywhere;
+        font-family: var(--mono);
+        font-size: 12px;
+      }
+      .setup .at {
+        white-space: nowrap;
+      }
+      .setup dl {
+        display: grid;
+        grid-template-columns: max-content 1fr;
+        gap: 6px 16px;
+        font-size: 13px;
+        margin: 0 0 16px;
+      }
+      .setup dt {
+        color: var(--muted);
+      }
+      .setup dd {
+        margin: 0;
+      }
+      .setup pre {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 10px 12px;
+        font-size: 12px;
+        overflow: auto;
+      }
+      .status {
+        font-size: 13px;
+        color: var(--muted);
+        max-width: 520px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .status.bad {
+        color: var(--danger);
+        white-space: normal;
+      }
+      .setup input,
+      .setup select,
+      .setup textarea {
+        font: inherit;
+        font-size: 13px;
+        background: var(--panel);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 5px;
+        padding: 5px 8px;
+      }
+      .setup input.from,
+      .setup dd input:not([type="checkbox"]),
+      .setup textarea {
+        width: 100%;
+        box-sizing: border-box;
+      }
+      .setup td input[data-f="name"] {
+        width: 190px;
+      }
+      .setup dd label {
+        margin-right: 14px;
+      }
+      .setup td .sw {
+        margin-right: 6px;
+      }
+      .setup button {
+        font: inherit;
+        font-size: 13px;
+        padding: 5px 12px;
+        border-radius: 6px;
+        border: 1px solid var(--border);
+        background: var(--panel);
+        color: var(--text);
+        cursor: pointer;
+      }
+      .setup button.primary {
+        border-color: var(--accent);
+        box-shadow: inset 0 -3px 0 var(--accent);
+        background: var(--panel-2);
+      }
+      .setup dl {
+        margin-top: 18px;
+        align-items: start;
+      }
+      .setup .actions {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        margin: 4px 0 18px;
+      }
+      .legend .warn {
+        color: var(--warn);
+      }
+      .empty {
+        padding: 40px;
+        color: var(--muted);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="top">
+      <h1 id="title">Page compare</h1>
+      <div id="status" class="status" role="status"></div>
+      <div class="tools">
+        <div class="group seg" id="modes" data-viz-id="modes" data-label="View mode"></div>
+        <div class="group seg icons" id="vps" data-viz-id="viewports" data-label="Viewport"></div>
+        <div class="group icons">
+          <button
+            type="button"
+            id="setup"
+            aria-pressed="false"
+            aria-label="Setup: sources and config"
+            title="Setup: sources and config"
+            data-viz-id="setup"
+            data-label="Setup"
+          >
+            ⚙
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="main">
+      <nav class="rail" id="rail"></nav>
+      <div class="work">
+        <div class="pickbar" id="pickbar" data-viz-id="pickbar" data-label="Sources shown"></div>
+        <div class="stage" id="stage">
+          <div class="empty">No captures yet: run page-compare-viz.</div>
+        </div>
+      </div>
+    </div>
+    <script src="data.js" onerror="void 0"></script>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

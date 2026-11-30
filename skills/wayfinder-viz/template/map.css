@@ -1,0 +1,371 @@
+/* map.css — after the kit and grill.css. Blue is you, purple is an agent, amber is in progress. */
+:root {
+  --you: var(--accent);
+  --agent: var(--c4);
+}
+.top {
+  padding: 18px 0 4px;
+}
+.top h1 {
+  font-size: 22px;
+  margin: 0;
+  text-wrap: balance;
+}
+.top p,
+.m {
+  color: var(--muted);
+}
+.top p {
+  margin: 4px 0 12px;
+  max-width: 100ch;
+  line-height: 1.45;
+}
+#error,
+.problem {
+  color: var(--danger);
+  border: 1px solid var(--danger);
+  border-radius: var(--r);
+  padding: 8px 12px;
+}
+#eta ul {
+  margin: 0;
+  padding-left: 18px;
+  line-height: 1.5;
+}
+#eta h2 {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 10px 0 4px;
+}
+#eta summary {
+  cursor: pointer;
+  color: var(--muted);
+}
+#eta .m {
+  margin: 4px 0;
+}
+.big {
+  font-size: 18px;
+  font-weight: 650;
+  margin: 0 0 4px;
+}
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+.bar span {
+  flex: 1 1 0;
+  min-width: max-content;
+  padding: 7px 10px;
+  border-radius: 5px;
+  font-size: 13px;
+  color: #0d1117;
+}
+.bar .done {
+  background: var(--good);
+}
+.bar .live {
+  background: var(--warn);
+}
+.bar .you {
+  background: var(--you);
+}
+.bar .agent {
+  background: var(--agent);
+}
+.bar .fogbar {
+  color: var(--text);
+  background: var(--panel-2);
+  border: 1px dashed var(--faint);
+}
+.cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 8px 28px;
+  margin: 6px 0 14px;
+}
+.who.you {
+  color: var(--you);
+}
+.who.agent {
+  color: var(--agent);
+}
+#map {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 12px;
+}
+.key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  font-size: 13px;
+  margin-bottom: 8px;
+  padding-right: 110px;
+}
+.key i {
+  display: inline-block;
+  width: 18px;
+  height: 12px;
+  border-radius: 3px;
+  margin-right: 6px;
+}
+.key .you {
+  background: color-mix(in srgb, var(--you) 65%, var(--bg));
+}
+.key .agent {
+  background: color-mix(in srgb, var(--agent) 55%, var(--bg));
+}
+.key .open {
+  border: 1.5px dashed var(--you);
+}
+.key .livek {
+  border: 2.5px solid var(--warn);
+}
+.key .sq {
+  border: 1.5px dashed var(--agent);
+  border-radius: 0;
+}
+.key .dm {
+  width: 9px;
+  height: 9px;
+  border: 2px solid var(--you);
+  border-radius: 0;
+  transform: rotate(45deg);
+}
+.scroll {
+  overflow-x: auto;
+}
+#map svg {
+  display: block;
+}
+#map text {
+  font: 13px var(--sans);
+  fill: var(--text);
+  paint-order: stroke;
+  stroke: var(--panel);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+#map text.m {
+  fill: var(--muted);
+}
+#map text.bold {
+  font-weight: 700;
+}
+#map [role="button"] {
+  cursor: pointer;
+}
+#map [role="button"]:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 3px;
+}
+.t rect.you {
+  fill: color-mix(in srgb, var(--you) 65%, var(--bg));
+}
+.t rect.agent {
+  fill: color-mix(in srgb, var(--agent) 55%, var(--bg));
+}
+.t rect.box {
+  fill: var(--bg);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+.t rect.box.you,
+.dot.you {
+  stroke: var(--you);
+}
+.t rect.box.agent,
+.dot.agent {
+  stroke: var(--agent);
+}
+.t.ready rect.box {
+  stroke-dasharray: none;
+  stroke-width: 2.5;
+}
+.t rect.live {
+  stroke: var(--warn);
+  stroke-width: 3;
+  stroke-dasharray: none;
+}
+.dot {
+  fill: var(--bg);
+  stroke-width: 2;
+}
+.t.dim {
+  opacity: 0.25;
+}
+.name {
+  font: 13px / 30px var(--sans);
+  color: var(--text);
+  text-align: center;
+  padding: 0 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.e {
+  fill: none;
+  stroke: var(--faint);
+  stroke-width: 1.4;
+}
+.e.old:not(.on) {
+  visibility: hidden;
+}
+.e.hot,
+.e.on {
+  stroke: var(--warn);
+  stroke-width: 2.2;
+}
+.grid {
+  stroke: var(--border);
+}
+.future {
+  fill: color-mix(in srgb, var(--panel-2) 45%, transparent);
+}
+.nowline {
+  stroke: var(--warn);
+  stroke-width: 2;
+}
+.dest {
+  fill: color-mix(in srgb, var(--good) 20%, var(--bg));
+  stroke: var(--good);
+}
+#map [data-dest] text {
+  stroke: none;
+}
+.fogbox {
+  fill: color-mix(in srgb, var(--faint) 18%, transparent);
+  stroke: var(--faint);
+  stroke-dasharray: 2 4;
+}
+#map [data-fog] text {
+  stroke: none;
+}
+#fog h2 {
+  font-size: 14px;
+  margin: 14px 0 2px;
+}
+#fog ul {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr));
+  gap: 8px;
+}
+#fog li {
+  border: 1px dashed var(--faint);
+  border-radius: 14px;
+  padding: 8px 12px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.chip {
+  font: inherit;
+  font-size: 13px;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 2px 10px;
+  cursor: pointer;
+}
+.none {
+  text-align: center;
+  padding: 28px;
+}
+#detail {
+  width: min(760px, 92vw);
+  max-height: 82vh;
+  overflow: auto;
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 18px 22px;
+}
+#detail::backdrop {
+  background: rgb(0 0 0 / 0.55);
+}
+#detail form {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+#detail h2 {
+  font-size: 18px;
+  margin: 0;
+}
+#detail form button {
+  all: unset;
+  cursor: pointer;
+  padding: 2px 8px;
+}
+#detail form button:focus-visible {
+  outline: 2px solid var(--accent);
+}
+.body {
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+}
+.body :is(h1, h2, h3, h4) {
+  font-size: 15px;
+  margin: 18px 0 6px;
+}
+.body p,
+.body ul,
+.body ol {
+  margin: 0 0 10px;
+}
+.body a {
+  color: var(--accent);
+}
+.body code {
+  font-family: var(--mono);
+  font-size: 0.9em;
+  background: var(--panel-2);
+  border-radius: 4px;
+  padding: 1px 5px;
+}
+.body pre {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 10px 12px;
+  overflow-x: auto;
+}
+.body pre code {
+  background: none;
+  padding: 0;
+}
+.body table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+  margin-bottom: 10px;
+}
+.body :is(th, td) {
+  border: 1px solid var(--border);
+  padding: 4px 9px;
+  text-align: left;
+  vertical-align: top;
+}
+.body blockquote {
+  margin: 0 0 10px;
+  padding-left: 12px;
+  border-left: 3px solid var(--border);
+  color: var(--muted);
+}
+#questions[data-sent]::after {
+  content: "Sent. This page stays open: the next questions will appear here.";
+  display: block;
+  margin-top: 14px;
+  color: var(--good);
+}
+/* Nothing to expand until a round exists. */
+body:not(:has(.q, .decided)) #grill-expand {
+  display: none;
+}
