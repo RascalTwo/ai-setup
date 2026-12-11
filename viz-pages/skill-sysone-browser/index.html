@@ -1,0 +1,799 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>sysone-browser — you plan, System One drives</title>
+    <meta name="viz:uid" content="v-6f1a0c37b8d2" />
+    <meta name="viz:posture" content="local" />
+    <meta name="viz:listed" content="unlisted" />
+    <meta name="viz:title" content="sysone-browser" />
+    <meta
+      name="viz:description"
+      content="Plans a web task as atomic goals with validators and hands each to the local System One browser car, which clicks and types one visible tab. A personal skill."
+    />
+    <meta name="viz:card" content="self" />
+    <meta name="viz:page-kind" content="poster-dive" />
+    <link rel="stylesheet" href="/_kit/viz-kit.css" />
+    <link rel="stylesheet" href="/_kit/viz-og.css" />
+    <link rel="stylesheet" href="/_kit/poster.css" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: var(--bg);
+      }
+      body {
+        overflow-x: hidden;
+      }
+      .og-card::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border: 1px solid var(--border);
+        pointer-events: none;
+      }
+      .scroll-cue {
+        text-align: center;
+        color: var(--muted);
+        font-family: var(--mono);
+        font-size: 12px;
+        padding: 18px 0 0;
+      }
+      .dive {
+        max-width: 820px;
+        margin: 0 auto;
+        padding: 26px 28px 90px;
+      }
+      .dive h2 {
+        font-size: 12.5px;
+        text-transform: uppercase;
+        letter-spacing: 0.16em;
+        color: var(--accent);
+        margin: 34px 0 10px;
+      }
+      .dive h2:first-of-type {
+        margin-top: 18px;
+      }
+      .dive p {
+        font-size: 16.5px;
+        line-height: 1.65;
+        color: var(--text);
+        margin: 0 0 14px;
+      }
+      .dive li {
+        font-size: 16px;
+        line-height: 1.6;
+        margin-bottom: 9px;
+      }
+      .dive code,
+      .dive pre {
+        font-family: var(--mono);
+        font-size: 14px;
+      }
+      .dive pre {
+        background:
+          linear-gradient(to right, #0e1117 30%, transparent) 0 0 / 28px 100% no-repeat local,
+          linear-gradient(to left, #0e1117 30%, transparent) 100% 0 / 28px 100% no-repeat local,
+          radial-gradient(farthest-side at 0 50%, rgba(255, 255, 255, 0.22), transparent) 0 0 / 12px
+            100% no-repeat scroll,
+          radial-gradient(farthest-side at 100% 50%, rgba(255, 255, 255, 0.22), transparent) 100%
+            0 / 12px 100% no-repeat scroll,
+          #0e1117;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 10px 12px;
+        overflow-x: auto;
+        white-space: pre;
+      }
+      .dive td code {
+        overflow-wrap: break-word;
+      }
+      @media (max-width: 700px) {
+        .dive pre {
+          white-space: pre-wrap;
+          overflow-wrap: anywhere;
+        }
+        .dive table,
+        .dive tbody,
+        .dive tr,
+        .dive td {
+          display: block;
+        }
+        .dive tr:has(th) {
+          display: none;
+        }
+        .dive tr {
+          border-bottom: 1px solid var(--border);
+          padding: 8px 0;
+        }
+        .dive td {
+          border: 0;
+          padding: 3px 0;
+        }
+        .dive td::before {
+          content: attr(data-th);
+          display: block;
+          font-size: 11.5px;
+          letter-spacing: 0.08em;
+          text-transform: uppercase;
+          color: var(--muted);
+        }
+      }
+      .dive table {
+        border-collapse: collapse;
+        width: 100%;
+        margin: 4px 0 14px;
+        font-size: 15px;
+      }
+      .dive th,
+      .dive td {
+        text-align: left;
+        padding: 6px 10px;
+        border-bottom: 1px solid var(--border);
+        vertical-align: top;
+      }
+      .dive th {
+        color: var(--muted);
+        font-weight: 600;
+        font-size: 12.5px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+      .note {
+        border: 1px solid var(--border);
+        border-left: 3px solid var(--warn);
+        border-radius: 8px;
+        background: #0f141b;
+        padding: 10px 14px;
+        margin: 0 0 16px;
+      }
+      .note p {
+        font-size: 15px;
+        margin: 0;
+      }
+      .og-card {
+        padding: 54px 60px;
+        gap: 44px;
+        align-items: center;
+        box-sizing: border-box;
+      }
+      .card-l {
+        flex: 1.15;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 16px;
+      }
+      .mini {
+        flex: 1;
+        background: #0d1320;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 18px 20px;
+        display: grid;
+        gap: 12px;
+      }
+      .mini svg {
+        display: block;
+        width: 100%;
+      }
+      .mini text {
+        font: 13px system-ui;
+        fill: var(--text);
+      }
+      .mini .dim {
+        fill: var(--muted);
+        font-size: 12px;
+      }
+      .chips {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .chips span {
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        padding: 5px 14px;
+        font-size: 15px;
+        color: var(--muted);
+      }
+      .hook {
+        font-size: 64px;
+        line-height: 1.04;
+        margin: 0;
+        letter-spacing: -0.02em;
+      }
+      .hook em {
+        color: var(--accent);
+        font-style: normal;
+      }
+      .svgwrap {
+        margin: 18px 0 8px;
+        overflow-x: auto;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background:
+          linear-gradient(to right, #0e1117 30%, transparent) 0 0 / 36px 100% no-repeat local,
+          linear-gradient(to left, #0e1117 30%, transparent) 100% 0 / 36px 100% no-repeat local,
+          radial-gradient(farthest-side at 0 50%, rgba(255, 255, 255, 0.28), transparent) 0 0 / 14px
+            100% no-repeat scroll,
+          radial-gradient(farthest-side at 100% 50%, rgba(255, 255, 255, 0.28), transparent) 100%
+            0 / 14px 100% no-repeat scroll,
+          #0e1117;
+      }
+      .svgwrap svg {
+        display: block;
+        width: 100%;
+        min-width: 600px;
+        height: auto;
+      }
+      .svgwrap svg text {
+        font: 13px system-ui;
+        fill: var(--text);
+      }
+      .svgwrap svg .dim {
+        fill: #aab4c0;
+        font-size: 12.5px;
+      }
+      .svgwrap svg .edge {
+        fill: var(--accent);
+        font-size: 12px;
+      }
+      .svgwrap svg .arrow {
+        stroke: #9fb0c3;
+        stroke-width: 2;
+        fill: none;
+      }
+      .svgwrap svg .arrow.alt {
+        stroke-dasharray: 4 4;
+      }
+      .svgwrap svg .box {
+        fill: #18233a;
+        stroke: #5b8def;
+      }
+      .svgwrap svg .pc {
+        fill: #1c1830;
+        stroke: #bc8cff;
+      }
+      .svgwrap svg .gate {
+        fill: #2a2412;
+        stroke: #e3b341;
+      }
+      .svgwrap svg .ok {
+        fill: #14301f;
+        stroke: #3fb950;
+      }
+      .svgwrap svg .bad {
+        fill: #2a1416;
+        stroke: #f85149;
+      }
+      .cue-x {
+        display: none;
+        margin: 0 0 12px;
+        font: 12px var(--mono);
+        color: var(--warn);
+      }
+      @media (max-width: 700px) {
+        .dive .cue-x {
+          display: block;
+        }
+      }
+      .fig {
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        background: var(--panel);
+        padding: 18px 20px 16px;
+        margin: 0 0 16px;
+      }
+      .fig .stage {
+        background: #0b0f16;
+        border: 1px solid var(--border);
+        border-radius: 11px;
+        padding: 16px 18px;
+        min-height: 190px;
+      }
+      .stage .row {
+        display: flex;
+        justify-content: space-between;
+        gap: 14px;
+        font-family: var(--mono);
+        font-size: 13px;
+        padding: 7px 0;
+        border-bottom: 1px solid var(--border);
+      }
+      .stage .row span:last-child {
+        text-align: right;
+      }
+      @media (max-width: 700px) {
+        .stage .row {
+          flex-direction: column;
+          gap: 2px;
+        }
+        .stage .row span:last-child {
+          text-align: left;
+        }
+      }
+      .fig .lede {
+        font-size: 15.5px;
+        line-height: 1.55;
+        color: var(--text);
+        margin: 14px 0 0;
+        min-height: 72px;
+      }
+      .fig .lede b {
+        color: #fff;
+      }
+      .ctrl {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 9px;
+        margin-top: 13px;
+      }
+      .ctrl button {
+        font-family: var(--mono);
+        font-size: 13px;
+        color: var(--text);
+        background: #0b0f16;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 7px 13px;
+        cursor: pointer;
+      }
+      .ctrl button:hover {
+        border-color: var(--c5);
+        color: #fff;
+      }
+      .ctrl .pos {
+        font-family: var(--mono);
+        font-size: 12.5px;
+        color: var(--muted);
+        margin-left: 4px;
+      }
+      .ctrl .hint {
+        margin-left: auto;
+        font-family: var(--mono);
+        font-size: 11.5px;
+        color: var(--muted);
+      }
+      .chips span {
+        color: #b8c2cf;
+        border-color: #3a4658;
+      }
+      .mini .dim {
+        fill: #aab4c0;
+        font-size: 13px;
+      }
+      .svgwrap svg .dim {
+        font-size: 13.5px;
+      }
+      .fig .stage {
+        min-height: 0;
+      }
+    </style>
+  </head>
+  <body class="og-poster og-poster-dive">
+    <div id="fit">
+      <div
+        class="og-card"
+        data-atom="sysone-browser"
+        data-viz-id="poster-card"
+        data-label="sysone-browser poster card"
+      >
+        <div class="card-l">
+          <div class="eyebrow"><span class="dot"></span>PERSONAL SKILL &middot; SYSONE-BROWSER</div>
+          <h1 class="hook" style="font-size: 58px">You plan.<br /><em>System One</em> drives.</h1>
+          <p class="sub">
+            <b>sysone-browser</b> has the agent split a web task into atomic goals, each with a
+            validator, while a local car clicks and types one visible tab at about half a second a
+            step.
+          </p>
+          <div class="chips">
+            <span>goals + validators</span><span>local daemon</span><span>personal skill</span>
+          </div>
+        </div>
+        <div class="mini" data-viz-id="mini-sysone-browser" data-label="sysone-browser at a glance">
+          <svg
+            viewBox="0 0 440 270"
+            role="img"
+            aria-label="The agent posts goals with validators to the local daemon, which drives one browser tab"
+          >
+            <defs>
+              <marker
+                id="ah-card"
+                viewBox="0 0 10 10"
+                refX="9"
+                refY="5"
+                markerWidth="7"
+                markerHeight="7"
+                orient="auto-start-reverse"
+              >
+                <path d="M0 0L10 5L0 10z" fill="#8aa" />
+              </marker>
+            </defs>
+            <text x="220" y="26" text-anchor="middle" class="dim">
+              you plan and sign off, it clicks
+            </text>
+            <rect
+              x="20"
+              y="60"
+              width="110"
+              height="60"
+              rx="10"
+              fill="#18233a"
+              stroke="#5b8def"
+              data-viz-id="mini-plan"
+              data-label="the agent's plan"
+            />
+            <text x="75" y="86" text-anchor="middle">You</text>
+            <text x="75" y="104" text-anchor="middle" class="dim">goals + expect</text>
+            <rect
+              x="165"
+              y="60"
+              width="110"
+              height="60"
+              rx="10"
+              fill="#2a2412"
+              stroke="#e3b341"
+              data-viz-id="mini-d"
+              data-label="the daemon"
+            />
+            <text x="220" y="86" text-anchor="middle">Daemon</text>
+            <text x="220" y="104" text-anchor="middle" class="dim">POST /run</text>
+            <rect
+              x="310"
+              y="60"
+              width="110"
+              height="60"
+              rx="10"
+              fill="#1c1830"
+              stroke="#bc8cff"
+              data-viz-id="mini-tab"
+              data-label="the browser tab"
+            />
+            <text x="365" y="86" text-anchor="middle">Browser tab</text>
+            <text x="365" y="104" text-anchor="middle" class="dim">one, visible</text>
+            <path
+              d="M130 90H165M275 90H310"
+              stroke="#8aa"
+              stroke-width="1.6"
+              fill="none"
+              marker-end="url(#ah-card)"
+            />
+            <rect x="20" y="152" width="400" height="104" rx="8" fill="#0e1117" stroke="#263040" />
+            <text x="34" y="178" font-family="monospace" font-size="12.5" fill="#7ee787">
+              POST /run {&quot;goals&quot;: [...]}
+            </text>
+            <text x="34" y="198" class="dim">each goal has an expect</text>
+            <text x="34" y="224" font-family="monospace" font-size="12.5" fill="#7ee787">
+              handback: /answer /do /resume
+            </text>
+            <text x="34" y="244" class="dim">you take the wheel</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+    <!-- install:start -->
+    <section class="install" data-viz-id="install-strip" data-label="how to install sysone-browser">
+      <style>
+        .install {
+          max-width: 820px;
+          margin: 26px auto 0;
+          padding: 12px 16px;
+          border: 1px solid #263040;
+          border-left: 3px solid var(--accent);
+          border-radius: 8px;
+          background: #0f141b;
+          font-family: var(--mono);
+        }
+        .install header {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          font-size: 12px;
+          font-weight: 600;
+          letter-spacing: 0.16em;
+          color: var(--accent);
+        }
+        .install button {
+          font: 12px var(--mono);
+          color: #9aa4b2;
+          background: none;
+          border: 1px solid #2f3846;
+          border-radius: 5px;
+          padding: 1px 8px;
+          cursor: pointer;
+        }
+        .install pre {
+          margin: 8px 0 0;
+          font: 13px/1.6 var(--mono);
+          color: #d7dde6;
+          white-space: pre-wrap;
+          word-break: break-word;
+        }
+        .install .l::before {
+          content: "$ ";
+          color: #5b6573;
+        }
+        .install .c {
+          color: #7ee787;
+        }
+        .install .f {
+          color: #d2a8ff;
+        }
+        .install .r {
+          color: #79c0ff;
+        }
+        .install p {
+          margin: 8px 0 0;
+          font-size: 12.5px;
+          color: #9aa4b2;
+        }
+        .install .why {
+          color: var(--warn);
+        }
+        .install .needs code,
+        .install .needs a {
+          display: inline-block;
+          padding: 0 7px;
+          border: 1px solid #2f3846;
+          border-radius: 5px;
+          color: #cfd6df;
+          text-decoration: none;
+        }
+        .install .needs a.man {
+          border-style: dashed;
+          color: var(--warn);
+        }
+      </style>
+      <header>
+        INSTALL<button
+          type="button"
+          onclick="
+            navigator.clipboard.writeText(this.closest('.install').querySelector('pre').innerText)
+          "
+        >
+          copy
+        </button>
+      </header>
+      <pre><span class="l"><span class="c">npx</span> skills add <span class="r">RascalTwo/ai-setup</span> <span class="f">-g</span> <span class="f">-s</span> sysone-browser <span class="f">-s</span> sysone <span class="f">-s</span> home-pc</span></pre>
+      <p class="needs">needs <code>ssh</code> <code>scp</code> <code>tailscale</code></p>
+    </section>
+    <!-- install:end -->
+    <div class="scroll-cue">&darr; scroll</div>
+    <article class="dive">
+      <h2 data-beat="why">Fast and free, but it can&rsquo;t tell it&rsquo;s done</h2>
+      <p>
+        System One is a fast local decision loop that drives one browser tab for free, offline, at
+        about half a second a step. It also cannot write text and cannot tell when it is finished,
+        and a goal that bundles several outcomes makes its &ldquo;done&rdquo; check fire on
+        whichever part looks satisfied first. <b>sysone-browser</b> is the division of labour that
+        makes it usable: the agent splits the task into goals, gives each a validator, supplies the
+        text, takes the wheel when it hands back, and signs off at the end.
+      </p>
+      <div class="note">
+        <p>
+          <b>A personal skill.</b> The browser car lives in a private repo (sysone), so this repo
+          cannot run it. It is published in this public repo to show how it works, but it describes
+          one person&rsquo;s setup, so <code>install.ts</code> does not link it by default. Opt in
+          with <code>"personal": true</code> in <code>~/.agents/install.json</code>, or run
+          <code>node install.ts --personal</code> for one run.
+        </p>
+      </div>
+      <h2 data-beat="using">Plan goals, start the daemon, run them</h2>
+      <p>
+        The skill is not model-invoked: it runs when you ask to operate a web page locally or
+        cheaply (fill a form, navigate a site, click through a flow) or say &ldquo;sysone&rdquo;,
+        &ldquo;system one&rdquo; or &ldquo;use the car&rdquo;. The daemon&rsquo;s own
+        <code>openapi.json</code> is the reference for every route, and this skill is the method.
+      </p>
+      <pre>
+python3 ~/sysone/browser-agent/daemon.py up     # add --headless for no window
+curl -s localhost:8798/openapi.json             # read once per session
+# POST /run {"goals": [{"goal": "...", "expect": {"text": "..."}}]}
+python3 ~/sysone/browser-agent/daemon.py down   # when the task is finished</pre>
+      <h2 data-beat="limits">What sysone-browser won&rsquo;t do</h2>
+      <ul>
+        <li>
+          It never types a password. Passwords are the user&rsquo;s, and the daemon refuses them
+          anyway.
+        </li>
+        <li>
+          On a real site it asks first, in chat, before a goal that submits, pays, sends, deletes or
+          publishes. Practice sites are exempt.
+        </li>
+        <li>
+          It doesn&rsquo;t do widgets System One is weak at: date pickers, autocompletes that need a
+          pick from a dropdown, canvas, drag and drop. The agent plans those as its own.
+        </li>
+        <li>
+          It isn&rsquo;t the user&rsquo;s own Chrome by default: it drives its own browser profile,
+          where logins persist after the user does each once. The route to their real logins needs a
+          one-time browser setting and an Allow click each start.
+        </li>
+        <li>
+          It has no plan or memory of sub-goals, so compound goals fail; sequencing is the
+          agent&rsquo;s. Left idle, the daemon exits after 30 minutes and takes the tab with it.
+        </li>
+      </ul>
+      <h2 data-beat="where">Where sysone-browser lives</h2>
+      <p>
+        Skill <code>skills/sysone-browser/SKILL.md</code> with
+        <code>reference/real-chrome.md</code>. It integrates <b>sysone</b>, the private repo&rsquo;s
+        browser car, which needs its <code>browser-agent</code> virtual environment built, and
+        requires the <code>sysone</code> skill (and through it <code>home-pc</code>). The daemon
+        listens on local port 8798 and starts the decision engine on 8799. Its own browser profile
+        is kept inside the sysone checkout. The skill declares no state of its own.
+      </p>
+      <h2 data-beat="how">Plan, run, handback, take the wheel, sign off</h2>
+      <p>One task, end to end. Step through it, then see the same path as a picture.</p>
+      <div
+        class="fig"
+        data-viz-id="sysone-browser-stepper"
+        data-label="stepper: one sysone-browser request"
+      >
+        <div class="stage" id="stage"></div>
+        <p class="lede" id="lede"></p>
+        <div class="ctrl">
+          <button id="prev" aria-label="previous step">&lsaquo; back</button>
+          <button id="play">&#9654; play</button>
+          <button id="next" aria-label="next step">next &rsaquo;</button>
+          <span class="pos" id="pos"></span>
+          <span class="hint">&larr; &rarr; arrow keys</span>
+        </div>
+      </div>
+      <p class="cue-x">&larr; the diagram scrolls sideways &rarr;</p>
+      <div class="svgwrap">
+        <svg
+          viewBox="0 0 800 370"
+          role="img"
+          aria-label="The agent posts goals with expect validators to the daemon, which runs the car on one tab; each stop returns a status: done is signed off by the agent, needs_text is answered, blocked and unmet are taken over with do and resume, and needs_human waits for the user to type a password"
+        >
+          <defs>
+            <marker
+              id="ah"
+              viewBox="0 0 10 10"
+              refX="9"
+              refY="5"
+              markerWidth="7"
+              markerHeight="7"
+              orient="auto-start-reverse"
+            >
+              <path d="M0 0L10 5L0 10z" fill="#8aa" />
+            </marker>
+          </defs>
+          <rect
+            class="box"
+            x="14"
+            y="24"
+            width="170"
+            height="56"
+            rx="8"
+            data-viz-id="n-plan"
+            data-label="plan goals"
+          />
+          <text x="26" y="47">1 you plan goals</text>
+          <text x="26" y="66" class="dim">atomic, with expect</text>
+          <rect
+            class="box"
+            x="212"
+            y="24"
+            width="170"
+            height="56"
+            rx="8"
+            data-viz-id="n-run"
+            data-label="POST run"
+          />
+          <text x="224" y="47">2 POST /run</text>
+          <text x="224" y="66" class="dim">daemon on :8798</text>
+          <rect
+            class="pc"
+            x="410"
+            y="24"
+            width="170"
+            height="56"
+            rx="8"
+            data-viz-id="n-car"
+            data-label="the car"
+          />
+          <text x="422" y="47">3 System One car</text>
+          <text x="422" y="66" class="dim">~0.5 s a step</text>
+          <rect
+            class="gate"
+            x="608"
+            y="24"
+            width="170"
+            height="56"
+            rx="8"
+            data-viz-id="n-exp"
+            data-label="expect validator"
+          />
+          <text x="620" y="47">4 expect, each step</text>
+          <text x="620" y="66" class="dim">alone decides done</text>
+          <rect
+            class="gate"
+            x="608"
+            y="130"
+            width="170"
+            height="56"
+            rx="8"
+            data-viz-id="n-hb"
+            data-label="handback status"
+          />
+          <text x="620" y="153">5 handback status</text>
+          <text x="620" y="172" class="dim">the run stopped</text>
+          <rect
+            class="box"
+            x="410"
+            y="130"
+            width="170"
+            height="56"
+            rx="8"
+            data-viz-id="n-ans"
+            data-label="answer"
+          />
+          <text x="422" y="153">POST /answer</text>
+          <text x="422" y="172" class="dim">needs_text, unmet</text>
+          <rect
+            class="box"
+            x="212"
+            y="130"
+            width="170"
+            height="56"
+            rx="8"
+            data-viz-id="n-do"
+            data-label="do and resume"
+          />
+          <text x="224" y="153">POST /do, /resume</text>
+          <text x="224" y="172" class="dim">blocked, unmet</text>
+          <rect
+            class="ok"
+            x="608"
+            y="236"
+            width="170"
+            height="56"
+            rx="8"
+            data-viz-id="n-done"
+            data-label="done"
+          />
+          <text x="620" y="259">6 done: you sign off</text>
+          <text x="620" y="278" class="dim">read page.text</text>
+          <rect
+            class="bad"
+            x="410"
+            y="236"
+            width="170"
+            height="56"
+            rx="8"
+            data-viz-id="n-human"
+            data-label="needs human"
+          />
+          <text x="422" y="259">needs_human</text>
+          <text x="422" y="278" class="dim">user types password</text>
+          <path class="arrow" marker-end="url(#ah)" d="M184 52H212" />
+          <path class="arrow" marker-end="url(#ah)" d="M382 52H410" />
+          <path class="arrow" marker-end="url(#ah)" d="M580 52H608" />
+          <path class="arrow" marker-end="url(#ah)" d="M693 80V130" />
+          <path class="arrow" marker-end="url(#ah)" d="M693 186V236" />
+          <path class="arrow alt" marker-end="url(#ah)" d="M608 158H580" />
+          <path class="arrow alt" marker-end="url(#ah)" d="M410 158H382" />
+          <path class="arrow alt" marker-end="url(#ah)" d="M693 186V211H495V236" />
+          <text x="14" y="320" class="dim">solid: a run that passes</text>
+          <text x="14" y="338" class="dim">
+            dashed: handbacks, each a way to put the car back on the road; /resume retries the goal
+            that stopped
+          </text>
+          <text x="14" y="356" class="dim">an empty password box is always the user's</text>
+        </svg>
+      </div>
+      <p>
+        Taking the wheel never advances the goals: <code>/resume</code> does, retrying the goal that
+        stopped. That is why the agent hands the failed goal back to System One instead of finishing
+        the whole task by hand.
+      </p>
+    </article>
+    <script type="module" src="/_kit/poster.js"></script>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

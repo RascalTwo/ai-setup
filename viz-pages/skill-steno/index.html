@@ -1,0 +1,895 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>steno — don't transcribe it, it's already done</title>
+    <meta name="viz:uid" content="v-3e8b27d95a60" />
+    <meta name="viz:posture" content="local" />
+    <meta name="viz:listed" content="unlisted" />
+    <meta name="viz:title" content="steno" />
+    <meta
+      name="viz:description"
+      content="Asks the steno catalog program for a recording's existing transcript instead of re-transcribing it, and branches on four exit codes. A personal skill."
+    />
+    <meta name="viz:card" content="self" />
+    <meta name="viz:page-kind" content="poster-dive" />
+    <link rel="stylesheet" href="/_kit/viz-kit.css" />
+    <link rel="stylesheet" href="/_kit/viz-og.css" />
+    <link rel="stylesheet" href="/_kit/poster.css" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: var(--bg);
+      }
+      body {
+        overflow-x: hidden;
+      }
+      .og-card::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border: 1px solid var(--border);
+        pointer-events: none;
+      }
+      .scroll-cue {
+        text-align: center;
+        color: var(--muted);
+        font-family: var(--mono);
+        font-size: 12px;
+        padding: 18px 0 0;
+      }
+      .dive {
+        max-width: 820px;
+        margin: 0 auto;
+        padding: 26px 28px 90px;
+      }
+      .dive h2 {
+        font-size: 12.5px;
+        text-transform: uppercase;
+        letter-spacing: 0.16em;
+        color: var(--accent);
+        margin: 34px 0 10px;
+      }
+      .dive h2:first-of-type {
+        margin-top: 18px;
+      }
+      .dive p {
+        font-size: 16.5px;
+        line-height: 1.65;
+        color: var(--text);
+        margin: 0 0 14px;
+      }
+      .dive li {
+        font-size: 16px;
+        line-height: 1.6;
+        margin-bottom: 9px;
+      }
+      .dive code,
+      .dive pre {
+        font-family: var(--mono);
+        font-size: 14px;
+      }
+      .dive pre {
+        background:
+          linear-gradient(to right, #0e1117 30%, transparent) 0 0 / 28px 100% no-repeat local,
+          linear-gradient(to left, #0e1117 30%, transparent) 100% 0 / 28px 100% no-repeat local,
+          radial-gradient(farthest-side at 0 50%, rgba(255, 255, 255, 0.22), transparent) 0 0 / 12px
+            100% no-repeat scroll,
+          radial-gradient(farthest-side at 100% 50%, rgba(255, 255, 255, 0.22), transparent) 100%
+            0 / 12px 100% no-repeat scroll,
+          #0e1117;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 10px 12px;
+        overflow-x: auto;
+        white-space: pre;
+      }
+      .dive td code {
+        overflow-wrap: break-word;
+      }
+      @media (max-width: 700px) {
+        .dive pre {
+          white-space: pre-wrap;
+          overflow-wrap: anywhere;
+        }
+        .dive table,
+        .dive tbody,
+        .dive tr,
+        .dive td {
+          display: block;
+        }
+        .dive tr:has(th) {
+          display: none;
+        }
+        .dive tr {
+          border-bottom: 1px solid var(--border);
+          padding: 8px 0;
+        }
+        .dive td {
+          border: 0;
+          padding: 3px 0;
+        }
+        .dive td::before {
+          content: attr(data-th);
+          display: block;
+          font-size: 11.5px;
+          letter-spacing: 0.08em;
+          text-transform: uppercase;
+          color: var(--muted);
+        }
+      }
+      .dive table {
+        border-collapse: collapse;
+        width: 100%;
+        margin: 4px 0 14px;
+        font-size: 15px;
+      }
+      .dive th,
+      .dive td {
+        text-align: left;
+        padding: 6px 10px;
+        border-bottom: 1px solid var(--border);
+        vertical-align: top;
+      }
+      .dive th {
+        color: var(--muted);
+        font-weight: 600;
+        font-size: 12.5px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+      .note {
+        border: 1px solid var(--border);
+        border-left: 3px solid var(--warn);
+        border-radius: 8px;
+        background: #0f141b;
+        padding: 10px 14px;
+        margin: 0 0 16px;
+      }
+      .note p {
+        font-size: 15px;
+        margin: 0;
+      }
+      .og-card {
+        padding: 54px 60px;
+        gap: 44px;
+        align-items: center;
+        box-sizing: border-box;
+      }
+      .card-l {
+        flex: 1.15;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 16px;
+      }
+      .mini {
+        flex: 1;
+        background: #0d1320;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 18px 20px;
+        display: grid;
+        gap: 12px;
+      }
+      .mini svg {
+        display: block;
+        width: 100%;
+      }
+      .mini text {
+        font: 13px system-ui;
+        fill: var(--text);
+      }
+      .mini .dim {
+        fill: var(--muted);
+        font-size: 12px;
+      }
+      .chips {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .chips span {
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        padding: 5px 14px;
+        font-size: 15px;
+        color: var(--muted);
+      }
+      .hook {
+        font-size: 64px;
+        line-height: 1.04;
+        margin: 0;
+        letter-spacing: -0.02em;
+      }
+      .hook em {
+        color: var(--accent);
+        font-style: normal;
+      }
+      .svgwrap {
+        margin: 18px 0 8px;
+        overflow-x: auto;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background:
+          linear-gradient(to right, #0e1117 30%, transparent) 0 0 / 36px 100% no-repeat local,
+          linear-gradient(to left, #0e1117 30%, transparent) 100% 0 / 36px 100% no-repeat local,
+          radial-gradient(farthest-side at 0 50%, rgba(255, 255, 255, 0.28), transparent) 0 0 / 14px
+            100% no-repeat scroll,
+          radial-gradient(farthest-side at 100% 50%, rgba(255, 255, 255, 0.28), transparent) 100%
+            0 / 14px 100% no-repeat scroll,
+          #0e1117;
+      }
+      .svgwrap svg {
+        display: block;
+        width: 100%;
+        min-width: 600px;
+        height: auto;
+      }
+      .svgwrap svg text {
+        font: 13px system-ui;
+        fill: var(--text);
+      }
+      .svgwrap svg .dim {
+        fill: #aab4c0;
+        font-size: 12.5px;
+      }
+      .svgwrap svg .edge {
+        fill: var(--accent);
+        font-size: 12px;
+      }
+      .svgwrap svg .arrow {
+        stroke: #9fb0c3;
+        stroke-width: 2;
+        fill: none;
+      }
+      .svgwrap svg .arrow.alt {
+        stroke-dasharray: 4 4;
+      }
+      .svgwrap svg .box {
+        fill: #18233a;
+        stroke: #5b8def;
+      }
+      .svgwrap svg .pc {
+        fill: #1c1830;
+        stroke: #bc8cff;
+      }
+      .svgwrap svg .gate {
+        fill: #2a2412;
+        stroke: #e3b341;
+      }
+      .svgwrap svg .ok {
+        fill: #14301f;
+        stroke: #3fb950;
+      }
+      .svgwrap svg .bad {
+        fill: #2a1416;
+        stroke: #f85149;
+      }
+      .cue-x {
+        display: none;
+        margin: 0 0 12px;
+        font: 12px var(--mono);
+        color: var(--warn);
+      }
+      @media (max-width: 700px) {
+        .dive .cue-x {
+          display: block;
+        }
+      }
+      .fig {
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        background: var(--panel);
+        padding: 18px 20px 16px;
+        margin: 0 0 16px;
+      }
+      .fig .stage {
+        background: #0b0f16;
+        border: 1px solid var(--border);
+        border-radius: 11px;
+        padding: 16px 18px;
+        min-height: 190px;
+      }
+      .stage .row {
+        display: flex;
+        justify-content: space-between;
+        gap: 14px;
+        font-family: var(--mono);
+        font-size: 13px;
+        padding: 7px 0;
+        border-bottom: 1px solid var(--border);
+      }
+      .stage .row span:last-child {
+        text-align: right;
+      }
+      @media (max-width: 700px) {
+        .stage .row {
+          flex-direction: column;
+          gap: 2px;
+        }
+        .stage .row span:last-child {
+          text-align: left;
+        }
+      }
+      .fig .lede {
+        font-size: 15.5px;
+        line-height: 1.55;
+        color: var(--text);
+        margin: 14px 0 0;
+        min-height: 72px;
+      }
+      .fig .lede b {
+        color: #fff;
+      }
+      .ctrl {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 9px;
+        margin-top: 13px;
+      }
+      .ctrl button {
+        font-family: var(--mono);
+        font-size: 13px;
+        color: var(--text);
+        background: #0b0f16;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 7px 13px;
+        cursor: pointer;
+      }
+      .ctrl button:hover {
+        border-color: var(--c5);
+        color: #fff;
+      }
+      .ctrl .pos {
+        font-family: var(--mono);
+        font-size: 12.5px;
+        color: var(--muted);
+        margin-left: 4px;
+      }
+      .ctrl .hint {
+        margin-left: auto;
+        font-family: var(--mono);
+        font-size: 11.5px;
+        color: var(--muted);
+      }
+      .chips span {
+        color: #b8c2cf;
+        border-color: #3a4658;
+      }
+      .mini .dim {
+        fill: #aab4c0;
+        font-size: 13px;
+      }
+      .svgwrap svg .dim {
+        font-size: 13.5px;
+      }
+      .fig .stage {
+        min-height: 0;
+      }
+      .mini {
+        gap: 9px;
+        align-content: center;
+      }
+      .cap {
+        font-family: var(--mono);
+        font-size: 11.5px;
+        letter-spacing: 0.1em;
+        color: var(--muted);
+      }
+      .cap b {
+        color: var(--accent);
+      }
+      .cmd {
+        font-family: var(--mono);
+        font-size: 12.5px;
+        background: #0e1117;
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        padding: 8px 11px;
+      }
+      .cmd i {
+        font-style: normal;
+        color: var(--muted);
+      }
+      .fan {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .br {
+        display: grid;
+        grid-template-columns: 32px 1fr;
+        gap: 9px;
+      }
+      .br .code {
+        font-family: var(--mono);
+        font-size: 18px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+      }
+      .br .row {
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 7px 10px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12.5px;
+        line-height: 1.3;
+      }
+      .br .row em {
+        font-style: normal;
+        color: var(--muted);
+      }
+      .br .act {
+        margin-left: auto;
+        font-family: var(--mono);
+        font-size: 10.5px;
+        letter-spacing: 0.06em;
+        padding: 2px 7px;
+        border-radius: 99px;
+        white-space: nowrap;
+      }
+      .br.ok .code,
+      .br.ok .act {
+        color: var(--good);
+      }
+      .br.ok .act {
+        border: 1px solid var(--good);
+      }
+      .br.wait .code,
+      .br.wait .act {
+        color: var(--warn);
+      }
+      .br.wait .act {
+        border: 1px solid var(--warn);
+      }
+      .br.away .code,
+      .br.away .act {
+        color: var(--c4);
+      }
+      .br.away .act {
+        border: 1px solid var(--c4);
+      }
+      .br.dead .code,
+      .br.dead .act {
+        color: var(--danger);
+      }
+      .br.dead .act {
+        border: 1px solid var(--danger);
+      }
+      .warnline {
+        font-family: var(--mono);
+        font-size: 10.5px;
+        letter-spacing: 0.05em;
+        color: var(--warn);
+        border: 1px solid var(--warn);
+        border-radius: 8px;
+        padding: 6px 9px;
+      }
+      .warnline b {
+        color: var(--text);
+      }
+    </style>
+  </head>
+  <body class="og-poster og-poster-dive">
+    <div id="fit">
+      <div
+        class="og-card"
+        data-atom="steno"
+        data-viz-id="poster-card"
+        data-label="steno poster card"
+      >
+        <div class="card-l">
+          <div class="eyebrow"><span class="dot"></span>PERSONAL SKILL &middot; STENO</div>
+          <h1 class="hook" style="font-size: 50px">
+            Don&rsquo;t transcribe it.<br /><em>It&rsquo;s already done.</em>
+          </h1>
+          <p class="sub">
+            The <b>steno skill</b> asks steno, the catalog program, for a recording&rsquo;s
+            transcript: one command and no GPU, instead of a second six-minute copy.
+          </p>
+          <div class="chips">
+            <span>four exit codes</span><span>never fall back on 3</span><span>personal skill</span>
+          </div>
+        </div>
+        <div class="mini" data-viz-id="mini-steno" data-label="steno at a glance">
+          <div class="cap">
+            ONE COMMAND &middot; FOUR ANSWERS &middot; BRANCH ON THE <b>CODE</b>
+          </div>
+          <div class="cmd">steno render <i>"&lt;recording&gt;"</i> --format txt</div>
+          <div class="fan">
+            <div class="br ok" data-viz-id="exit-0" data-label="exit 0">
+              <div class="code">0</div>
+              <div class="row">
+                <span>transcript on stdout</span><span class="act">USE IT</span>
+              </div>
+            </div>
+            <div class="br wait" data-viz-id="exit-3" data-label="exit 3">
+              <div class="code">3</div>
+              <div class="row">
+                <span>watched, <em>not done yet</em></span
+                ><span class="act">SAY SO</span>
+              </div>
+            </div>
+            <div class="br away" data-viz-id="exit-4" data-label="exit 4">
+              <div class="code">4</div>
+              <div class="row">
+                <span>outside every watched root</span><span class="act">TRANSCRIBE-MEDIA</span>
+              </div>
+            </div>
+            <div class="br dead" data-viz-id="exit-5" data-label="exit 5">
+              <div class="code">5</div>
+              <div class="row">
+                <span>failed 3&times;, set aside</span><span class="act">STENO RETRY</span>
+              </div>
+            </div>
+          </div>
+          <div class="warnline">
+            NEVER FALL BACK TO TRANSCRIBE-MEDIA ON <b>3</b>: THE FILE IS QUEUED.
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- install:start -->
+    <section class="install" data-viz-id="install-strip" data-label="how to install steno">
+      <style>
+        .install {
+          max-width: 820px;
+          margin: 26px auto 0;
+          padding: 12px 16px;
+          border: 1px solid #263040;
+          border-left: 3px solid var(--accent);
+          border-radius: 8px;
+          background: #0f141b;
+          font-family: var(--mono);
+        }
+        .install header {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          font-size: 12px;
+          font-weight: 600;
+          letter-spacing: 0.16em;
+          color: var(--accent);
+        }
+        .install button {
+          font: 12px var(--mono);
+          color: #9aa4b2;
+          background: none;
+          border: 1px solid #2f3846;
+          border-radius: 5px;
+          padding: 1px 8px;
+          cursor: pointer;
+        }
+        .install pre {
+          margin: 8px 0 0;
+          font: 13px/1.6 var(--mono);
+          color: #d7dde6;
+          white-space: pre-wrap;
+          word-break: break-word;
+        }
+        .install .l::before {
+          content: "$ ";
+          color: #5b6573;
+        }
+        .install .c {
+          color: #7ee787;
+        }
+        .install .f {
+          color: #d2a8ff;
+        }
+        .install .r {
+          color: #79c0ff;
+        }
+        .install p {
+          margin: 8px 0 0;
+          font-size: 12.5px;
+          color: #9aa4b2;
+        }
+        .install .why {
+          color: var(--warn);
+        }
+        .install .needs code,
+        .install .needs a {
+          display: inline-block;
+          padding: 0 7px;
+          border: 1px solid #2f3846;
+          border-radius: 5px;
+          color: #cfd6df;
+          text-decoration: none;
+        }
+        .install .needs a.man {
+          border-style: dashed;
+          color: var(--warn);
+        }
+      </style>
+      <header>
+        INSTALL<button
+          type="button"
+          onclick="
+            navigator.clipboard.writeText(this.closest('.install').querySelector('pre').innerText)
+          "
+        >
+          copy
+        </button>
+      </header>
+      <pre><span class="l"><span class="c">npx</span> skills add <span class="r">RascalTwo/ai-setup</span> <span class="f">-g</span> <span class="f">-s</span> steno <span class="f">-s</span> transcribe-media</span></pre>
+      <p class="needs">
+        needs <code>ffmpeg</code> <code>parakeet-mlx</code> <code>mlx_whisper</code>
+      </p>
+    </section>
+    <!-- install:end -->
+    <div class="scroll-cue">&darr; scroll</div>
+    <article class="dive">
+      <h2 data-beat="why">The meeting was already transcribed</h2>
+      <p>
+        Steno, the catalog program, watches a few folders on both machines and transcribes every
+        recording that lands there. An agent that doesn&rsquo;t know that re-transcribes a 40-minute
+        meeting: about six minutes of GPU, and a second copy of a transcript that already exists.
+        The <b>steno skill</b> is the routing rule that stops it: ask the catalog first, and only
+        when the file is outside it use <code>transcribe-media</code>. Asking is one command and no
+        GPU.
+      </p>
+      <div class="note">
+        <p>
+          <b>A personal skill.</b> The program it reads, steno, the catalog program, is a private
+          retinue member, so this repo cannot run it. It is published in this public repo to show
+          how it works, but it describes one person&rsquo;s setup, so <code>install.ts</code> does
+          not link it by default. Opt in with <code>"personal": true</code> in
+          <code>~/.agents/install.json</code>, or run <code>node install.ts --personal</code> for
+          one run.
+        </p>
+      </div>
+      <h2 data-beat="using">Ask for a transcript, a summary, what was said</h2>
+      <p>
+        The steno skill fires when someone wants a recording, meeting or call&rsquo;s transcript,
+        summary or action items, &ldquo;what was said&rdquo;, or the meeting where something was
+        discussed, and before <code>transcribe-media</code> on a file under a watched folder. Every
+        command takes this prefix, written <code>steno</code> below:
+      </p>
+      <pre>
+STENO_DATA=~/steno-data python3 ~/retinue/members/steno/steno.py &lt;command&gt;
+
+steno render "&lt;recording&gt;" --format txt     # txt, srt, vtt or tsv, to stdout
+steno recent -n 10                          # this machine's newest recordings
+steno search "when is the budget due" --meaning
+steno recordings --since 2026-09-01 --until 2026-09-07
+steno transcript "&lt;record&gt;" --json            # timestamps and speakers</pre>
+      <p>
+        Search by topic with <code>--meaning</code> first, and use plain <code>search</code> for an
+        exact name or quote.
+      </p>
+      <h2 data-beat="limits">What the steno skill won&rsquo;t do</h2>
+      <ul>
+        <li>
+          It never falls back to <code>transcribe-media</code> on exit 3: that file is queued and
+          steno will do it.
+        </li>
+        <li>
+          It never hand-runs a sweep. There is no lock file, so a sweep you launch runs beside the
+          scheduler&rsquo;s own: two GPU jobs and two writers on one git repo. To hurry one it asks
+          the scheduler instead.
+        </li>
+        <li>
+          It invents no speaker names. A line prefixed with a name is one a person named in review;
+          everything else is unknown.
+        </li>
+        <li>
+          It makes no summaries, tags or action items. The catalog stores a verbatim record and the
+          agent does the rest from the transcript.
+        </li>
+        <li>
+          It doesn&rsquo;t cover files outside the catalog (exit 4 goes to
+          <code>transcribe-media</code>), and not what was shown on screen (that is
+          <code>recall</code>).
+        </li>
+        <li>
+          It never edits records by hand, and never adds or removes watched folders or ignore
+          patterns without asking.
+        </li>
+        <li>The program is private, so this repo cannot run it.</li>
+      </ul>
+      <h2 data-beat="where">Where the steno skill lives</h2>
+      <p>
+        Skill <code>skills/steno/SKILL.md</code> with <code>reference/scheduler.md</code>. It
+        integrates <b>retinue</b>, the private program whose steno member keeps the catalog in a
+        separate data repo at <code>~/steno-data</code>, and requires the
+        <code>transcribe-media</code> skill for everything outside it. The watched folders are
+        listed in the member&rsquo;s own per-machine config, which the skill tells the agent to read
+        rather than trust a list here; the other machine&rsquo;s name and paths are in the home
+        PC&rsquo;s machine note in basic-memory. A scheduled job on each machine sweeps new
+        recordings, the Mac every minute and the PC hourly. The catalog is the only copy of every
+        transcript, so it is not something to delete. The steno skill declares no state of its own.
+      </p>
+      <h2 data-beat="how">Render, branch on the code, find, hurry</h2>
+      <p>
+        What the steno skill tells the agent to do, in order. Step through it, then see the same
+        path as a picture.
+      </p>
+      <div class="fig" data-viz-id="steno-stepper" data-label="stepper: one steno request">
+        <div class="stage" id="stage"></div>
+        <p class="lede" id="lede"></p>
+        <div class="ctrl">
+          <button id="prev" aria-label="previous step">&lsaquo; back</button>
+          <button id="play">&#9654; play</button>
+          <button id="next" aria-label="next step">next &rsaquo;</button>
+          <span class="pos" id="pos"></span>
+          <span class="hint">&larr; &rarr; arrow keys</span>
+        </div>
+      </div>
+      <p class="cue-x">&larr; the diagram scrolls sideways &rarr;</p>
+      <div class="svgwrap">
+        <svg
+          viewBox="0 0 800 370"
+          role="img"
+          aria-label="steno render takes the media file, checks it is under a watched root and what state its record is in, and exits 0 with the transcript, 3 queued, 4 outside, or 5 failed; each exit leads to its own action"
+        >
+          <defs>
+            <marker
+              id="ah"
+              viewBox="0 0 10 10"
+              refX="9"
+              refY="5"
+              markerWidth="7"
+              markerHeight="7"
+              orient="auto-start-reverse"
+            >
+              <path d="M0 0L10 5L0 10z" fill="#8aa" />
+            </marker>
+          </defs>
+          <rect
+            class="box"
+            x="14"
+            y="24"
+            width="170"
+            height="56"
+            rx="8"
+            data-viz-id="n-render"
+            data-label="steno render"
+          />
+          <text x="26" y="47">1 steno render</text>
+          <text x="26" y="66" class="dim">takes the media file</text>
+          <rect
+            class="gate"
+            x="212"
+            y="24"
+            width="170"
+            height="56"
+            rx="8"
+            data-viz-id="n-root"
+            data-label="watched root check"
+          />
+          <text x="224" y="47">2 watched root?</text>
+          <text x="224" y="66" class="dim">per-machine config</text>
+          <rect
+            class="gate"
+            x="410"
+            y="24"
+            width="170"
+            height="56"
+            rx="8"
+            data-viz-id="n-state"
+            data-label="record state"
+          />
+          <text x="422" y="47">3 record state?</text>
+          <text x="422" y="66" class="dim">done, queued, failed</text>
+          <rect
+            class="ok"
+            x="608"
+            y="24"
+            width="170"
+            height="56"
+            rx="8"
+            data-viz-id="n-e0"
+            data-label="exit 0"
+          />
+          <text x="620" y="47">exit 0: transcript</text>
+          <text x="620" y="66" class="dim">txt, srt, vtt, tsv</text>
+          <rect
+            class="gate"
+            x="212"
+            y="130"
+            width="170"
+            height="56"
+            rx="8"
+            data-viz-id="n-e4"
+            data-label="exit 4"
+          />
+          <text x="224" y="153">exit 4: outside</text>
+          <text x="224" y="172" class="dim">or ignored</text>
+          <rect
+            class="gate"
+            x="410"
+            y="130"
+            width="170"
+            height="56"
+            rx="8"
+            data-viz-id="n-e3"
+            data-label="exit 3"
+          />
+          <text x="422" y="153">exit 3: queued</text>
+          <text x="422" y="172" class="dim">not done yet</text>
+          <rect
+            class="bad"
+            x="608"
+            y="130"
+            width="170"
+            height="56"
+            rx="8"
+            data-viz-id="n-e5"
+            data-label="exit 5"
+          />
+          <text x="620" y="153">exit 5: failed 3 times</text>
+          <text x="620" y="172" class="dim">set aside</text>
+          <rect
+            class="box"
+            x="212"
+            y="236"
+            width="170"
+            height="56"
+            rx="8"
+            data-viz-id="n-tm"
+            data-label="transcribe-media"
+          />
+          <text x="224" y="259">transcribe-media</text>
+          <text x="224" y="278" class="dim">steno never will</text>
+          <rect
+            class="ok"
+            x="410"
+            y="236"
+            width="170"
+            height="56"
+            rx="8"
+            data-viz-id="n-chk"
+            data-label="say so and check back"
+          />
+          <text x="422" y="259">say so, check back</text>
+          <text x="422" y="278" class="dim">never transcribe it</text>
+          <rect
+            class="box"
+            x="608"
+            y="236"
+            width="170"
+            height="56"
+            rx="8"
+            data-viz-id="n-retry"
+            data-label="steno retry"
+          />
+          <text x="620" y="259">steno retry</text>
+          <text x="620" y="278" class="dim">usually no audio track</text>
+          <path class="arrow" marker-end="url(#ah)" d="M184 52H212" />
+          <path class="arrow" marker-end="url(#ah)" d="M382 52H410" />
+          <path class="arrow" marker-end="url(#ah)" d="M580 52H608" />
+          <path class="arrow" marker-end="url(#ah)" d="M297 186V236" />
+          <path class="arrow" marker-end="url(#ah)" d="M495 186V236" />
+          <path class="arrow" marker-end="url(#ah)" d="M693 186V236" />
+          <path class="arrow alt" marker-end="url(#ah)" d="M297 80V130" />
+          <path class="arrow alt" marker-end="url(#ah)" d="M495 80V130" />
+          <path class="arrow alt" marker-end="url(#ah)" d="M495 80V105H693V130" />
+          <text x="14" y="320" class="dim">solid: the path to a transcript</text>
+          <text x="14" y="338" class="dim">
+            dashed: the three ways it doesn't come back, each with its own next move
+          </text>
+          <text x="14" y="356" class="dim">
+            the agent branches on the exit code, never on the message
+          </text>
+        </svg>
+      </div>
+      <p>
+        The branch that matters is exit 3. A queued file is not missing: the scheduler will
+        transcribe it, so transcribing it yourself duplicates work that is about to happen anyway.
+      </p>
+    </article>
+    <script type="module" src="/_kit/poster.js"></script>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,249 @@
+{
+  "cleanupPeriodDays": 99999,
+  "syncClaudeAiSkills": false,
+  "env": {
+    "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1",
+    "VIZ_ALLOW_UNAPPROVED": "1",
+    "CLAUDE_CODE_SUBAGENT_MODEL": "sonnet",
+    "CLAUDE_CODE_PLUGIN_DIR_WATCH": "1",
+    "FORCE_HYPERLINK": "1"
+  },
+  "permissions": {
+    "allow": [
+      "mcp__voicemode__converse",
+      "mcp__voicemode__service"
+    ],
+    "deny": [
+      "NotebookEdit",
+      "AskUserQuestion",
+      "ScheduleWakeup",
+      "ReportFindings",
+      "mcp__claude_ai_Claude_Docs",
+      "mcp__claude_ai_Gmail",
+      "mcp__claude_ai_Google_Calendar",
+      "mcp__claude_ai_Google_Drive"
+    ]
+  },
+  "model": "opus",
+  "skillOverrides": {
+    "ship-local": "off",
+    "steward": "off",
+    "branded-slides": "user-invocable-only",
+    "docx": "user-invocable-only",
+    "pdf": "user-invocable-only",
+    "pptx": "user-invocable-only",
+    "skill-creator": "user-invocable-only",
+    "stride-threat-modelling": "user-invocable-only",
+    "xlsx": "user-invocable-only",
+    "ponytail-review": "name-only",
+    "design-doc-mermaid": "user-invocable-only",
+    "ln-52-delivery-reviewer": "name-only",
+    "ln-53-documentation-auditor": "name-only",
+    "ln-54-codebase-auditor": "name-only",
+    "ln-55-test-suite-auditor": "name-only",
+    "ln-56-architecture-auditor": "name-only",
+    "ln-57-persistence-auditor": "name-only",
+    "ponytail-audit": "user-invocable-only",
+    "ponytail-debt": "user-invocable-only",
+    "ponytail-gain": "user-invocable-only",
+    "ponytail-help": "user-invocable-only",
+    "wizard": "user-invocable-only"
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "rtk hook claude"
+          },
+          {
+            "type": "command",
+            "command": "sh \"$HOME/.agents/ai-setup/tools/speedbump/speedbump.sh\"",
+            "timeout": 45
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__voicemode__converse",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$HOME/.agents/ai-setup/tools/voicemode-hold/transcript.py\" prime || exit 1",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": ".*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I \"$HOME/.agents/ai-setup/tools/supervisor/supervisor.py\"",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": ".*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$HOME/.agents/ai-setup/tools/session-eta/session-eta.py\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": ".*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$HOME/.agents/ai-setup/tools/ttyimgspool/ttyimgspool-hook.py\" || exit 1",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": ".*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$HOME/.agents/ai-setup/tools/veil/veil\" hook",
+            "timeout": 90
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__voicemode__converse",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$HOME/.agents/ai-setup/tools/voicemode-hold/transcript.py\" heard || exit 1",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": ".*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$HOME/.agents/ai-setup/tools/session-eta/session-eta.py\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$HOME/.agents/ai-setup/tools/ttyimgspool/ttyimgspool-hook.py\" || exit 1",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$HOME/.agents/ai-setup/tools/session-eta/session-eta.py\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "^(startup|resume|clear|compact|fork)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$HOME/.claude/hooks/herdr-agent-state.sh\" session",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$HOME/.claude/skills/dream/hooks/stop.sh\""
+          },
+          {
+            "type": "command",
+            "command": "\"$HOME/.agents/ai-setup/tools/herdr-autolabel/herdr-autolabel\""
+          },
+          {
+            "type": "command",
+            "command": "\"$HOME/.agents/ai-setup/tools/auto-handoff/auto-handoff\" stop",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$HOME/.agents/ai-setup/tools/session-eta/session-eta.py\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$HOME/.claude/skills/dream/hooks/session-end.sh\""
+          }
+        ]
+      }
+    ]
+  },
+  "enableArtifact": false,
+  "statusLine": {
+    "type": "command",
+    "command": "$HOME/.agents/ai-setup/tools/ai-tidemark/statusline-capture.sh ccstatusline",
+    "padding": 0,
+    "refreshInterval": 30
+  },
+  "enabledPlugins": {
+    "pyright-lsp@claude-plugins-official": true,
+    "typescript-lsp@claude-plugins-official": true,
+    "swift-lsp@claude-plugins-official": true
+  },
+  "extraKnownMarketplaces": {},
+  "effortLevel": "medium",
+  "modelSettings": {
+    "claude-opus-5-5": {
+      "effortLevel": "high"
+    },
+    "claude-sonnet-5-5": {
+      "effortLevel": "high"
+    },
+    "claude-haiku-5-5": {
+      "effortLevel": "low"
+    }
+  },
+  "awaySummaryEnabled": false,
+  "dialogExpiry": "10m",
+  "tui": "fullscreen",
+  "autoMemoryEnabled": false,
+  "skipDangerousModePermissionPrompt": true,
+  "skipWorkflowUsageWarning": true,
+  "autoCompactEnabled": false,
+  "switchModelsOnFlag": true,
+  "remoteControlAtStartup": false,
+  "crossSessionInbound": "accept",
+  "agentPushNotifEnabled": true,
+  "voiceEnabled": true
+}

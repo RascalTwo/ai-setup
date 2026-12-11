@@ -1,0 +1,1551 @@
+{
+  "_comment": "Upstream skills already looked at and not installed. The ai-setup-audit freshness check hides an entry while every current upstream SKILL.md hash for that skill is in `shas`, and re-offers it as CHANGED the moment upstream edits it. verdict: passed (seen, no interest) | declined (considered, said no) | stole (ideas taken into an owned skill). Installed skills live in skills-lock.json, not here.",
+  "reviewed": {
+    "anthropics/skills/academy-guide": {
+      "shas": [
+        "cefeaeb20cc29a803af0335d7c7155b066d8770f"
+      ],
+      "verdict": "passed",
+      "date": "2026-09-27",
+      "why": "seen in the 2026-09-27 audit list; no interest"
+    },
+    "anthropics/skills/algorithmic-art": {
+      "shas": [
+        "634f6fa42e4e697fa6afd293acd7fb8246574876"
+      ],
+      "verdict": "passed",
+      "date": "2026-09-27",
+      "why": "seen in the 2026-09-27 audit list; no interest"
+    },
+    "anthropics/skills/brand-guidelines": {
+      "shas": [
+        "47c72c607bdb5dd81bdea5de2b5e4f3992a5fd59"
+      ],
+      "verdict": "passed",
+      "date": "2026-09-27",
+      "why": "seen in the 2026-09-27 audit list; no interest"
+    },
+    "anthropics/skills/canvas-design": {
+      "shas": [
+        "9f63fee82de84cd4230e1d0e322247b61eb4c94c"
+      ],
+      "verdict": "passed",
+      "date": "2026-09-27",
+      "why": "seen in the 2026-09-27 audit list; no interest"
+    },
+    "anthropics/skills/claude-api": {
+      "shas": [
+        "7b446b48691ed450680cb45b3f48a53e40f037b4"
+      ],
+      "verdict": "passed",
+      "date": "2026-10-18",
+      "why": "seen in the 2026-09-27 audit list; no interest; re-recorded 2026-12-09 after an upstream edit, verdict unchanged"
+    },
+    "anthropics/skills/discernment-nudge": {
+      "shas": [
+        "49ebbcad692ffdf70e518087468609a5c4ab9e22"
+      ],
+      "verdict": "passed",
+      "date": "2026-09-27",
+      "why": "seen in the 2026-09-27 audit list; no interest"
+    },
+    "anthropics/skills/doc-coauthoring": {
+      "shas": [
+        "a5a69839ef4a161131d80b6daef10037a9686f4a"
+      ],
+      "verdict": "passed",
+      "date": "2026-09-27",
+      "why": "seen in the 2026-09-27 audit list; no interest"
+    },
+    "anthropics/skills/internal-comms": {
+      "shas": [
+        "56ea935b74f371bfeb4c7d3c19d5139df866e73b"
+      ],
+      "verdict": "passed",
+      "date": "2026-09-27",
+      "why": "seen in the 2026-09-27 audit list; no interest"
+    },
+    "anthropics/skills/mcp-builder": {
+      "shas": [
+        "d61a9056202a0f8b2d064c896e62f415c45b1bf1"
+      ],
+      "verdict": "passed",
+      "date": "2026-09-27",
+      "why": "seen in the 2026-09-27 audit list; no interest; re-recorded 2026-10-31 after an upstream edit, verdict unchanged"
+    },
+    "anthropics/skills/slack-gif-creator": {
+      "shas": [
+        "16660d8ceb77af47986bba1c9176c2ff3f287a91"
+      ],
+      "verdict": "passed",
+      "date": "2026-09-27",
+      "why": "seen in the 2026-09-27 audit list; no interest"
+    },
+    "anthropics/skills/template": {
+      "shas": [
+        "50a4f9b104357d96361e257adb70454604cd15c0"
+      ],
+      "verdict": "passed",
+      "date": "2026-09-27",
+      "why": "seen in the 2026-09-27 audit list; no interest"
+    },
+    "anthropics/skills/theme-factory": {
+      "shas": [
+        "90dfceaf2ecdc191a4dcfb0069768a9560638998"
+      ],
+      "verdict": "passed",
+      "date": "2026-09-27",
+      "why": "seen in the 2026-09-27 audit list; no interest"
+    },
+    "anthropics/skills/web-artifacts-builder": {
+      "shas": [
+        "8b39b19f259b4216ecb07574741dd8eaa9863a07"
+      ],
+      "verdict": "stole",
+      "date": "2026-09-27",
+      "why": "inline dependencies on export: viz task; React/shadcn/Vite conflict with viz"
+    },
+    "anthropics/skills/webapp-testing": {
+      "shas": [
+        "4726215301db64a0cc4d41fc3219c61f37a30f4a"
+      ],
+      "verdict": "declined",
+      "date": "2026-09-27",
+      "why": "viz verify + run skill cover it"
+    },
+    "cursor/plugins/add-dictation": {
+      "shas": [
+        "b651704d1ba11eef2c11aefae7b318e84233a9b6"
+      ],
+      "verdict": "passed",
+      "date": "2026-09-27",
+      "why": "seen in the 2026-09-27 audit list; no interest"
+    },
+    "cursor/plugins/add-read-aloud": {
+      "shas": [
+        "1fdb96d9eb9fc86e651528e3ece24673df81298d"
+      ],
+      "verdict": "passed",
+      "date": "2026-09-27",
+      "why": "seen in the 2026-09-27 audit list; no interest"
+    },
+    "cursor/plugins/add-voice": {
+      "shas": [
+        "aee71871b86a8d85d3fb8e2b6fdd1f18bf4b5e70"
+      ],
+      "verdict": "passed",
+      "date": "2026-09-27",
+      "why": "seen in the 2026-09-27 audit list; no interest"
+    },
+    "cursor/plugins/advisor": {
+      "shas": [
+        "85c2021b47874c699b9fe8a99a42f65eadfff8b1"
+      ],
+      "verdict": "passed",
+      "date": "2026-09-27",
+      "why": "seen in the 2026-09-27 audit list; no interest"
+    },
+    "cursor/plugins/architect": {
+      "shas": [
+        "0c1a1338ff46497bf9086abab9dd9c44d244cd66",
+        "338d2fc8af352cbbfb00433df5d177c7871db04a"
+      ],
+      "verdict": "passed",
+      "date": "2026-10-18",
+      "why": "seen in the 2026-09-27 audit list; no interest; re-recorded 2026-12-09 after an upstream edit, verdict unchanged"
+    },
+    "cursor/plugins/arena": {
+      "shas": [
+        "17d19f7e529601b9b8bef6e53f0cda3dd01c7c33",
+        "e908a7c6221cdb06d381b4621e265745955d4b2d"
+      ],
+      "verdict": "declined",
+      "date": "2026-10-18",
+      "why": "not wanted; also hard-wired to Cursor models; re-recorded 2026-12-09 after an upstream edit, verdict unchanged"
+    },
+    "cursor/plugins/automate-me": {
+      "shas": [
+        "6ec2bc9e0fb50759b18a3827709aa462b9e5b37c",
+        "d22dd320f0638ea7adc90cee58a3a0fa6e07201f"
+      ],
+      "verdict": "passed",
+      "date": "2026-10-18",
+      "why": "seen in the 2026-09-27 audit list; no interest; re-recorded 2026-12-09 after an upstream edit, verdict unchanged"
+    },
+    "cursor/plugins/blast-radius": {
+      "shas": [
+        "1f5c95140597b8aa42fadf165e1aa0bca01639ff"
+      ],
+      "verdict": "declined",
+      "date": "2026-10-18",
+      "why": "user-invoked only; would rarely be invoked; re-recorded 2026-12-09 after an upstream edit, verdict unchanged"
+    },
+    "cursor/plugins/bro": {
+      "shas": [
+        "b1701b778639c08bfc306291d70170c525c66a68"
+      ],
+      "verdict": "declined",
+      "date": "2026-09-27",
+      "why": "wait-what does this"
+    },
+    "cursor/plugins/build-figma": {
+      "shas": [
+        "15da8e04b1d0b3fc1102405b47ca853f704e6752"
+      ],
+      "verdict": "declined",
+      "date": "2026-10-18",
+      "why": "Cursor-only Figma pipeline"
+    },
+    "cursor/plugins/cancel-ralph": {
+      "shas": [
+        "1e75c5b0ba50de8cd0d8d6baa0f58a9db63c904e"
+      ],
+      "verdict": "passed",
+      "date": "2026-09-27",
+      "why": "seen in the 2026-09-27 audit list; no interest"
+    },
+    "cursor/plugins/check-agent-compatibility": {
+      "shas": [
+        "6d88d4a5f9e5a053f45c0321916e08460b3ce089"
+      ],
+      "verdict": "passed",
+      "date": "2026-09-27",
+      "why": "seen in the 2026-09-27 audit list; no interest"
+    },
+    "cursor/plugins/check-compiler-errors": {
+      "shas": [
+        "585f4bb67ce55ee04a9a8f8e1b1e86d51b6fdb4b"
+      ],
+      "verdict": "passed",
+      "date": "2026-09-27",
+      "why": "seen in the 2026-09-27 audit list; no interest"
+    },
+    "cursor/plugins/cli-for-agents": {
+      "shas": [
+        "3c560387748ffb1d9960787ff2cfe93b8b086f20"
+      ],
+      "verdict": "declined",
+      "date": "2026-10-18",
+      "why": "Cursor-only"
+    },
+    "cursor/plugins/continual-learning": {
+      "shas": [
+        "f1beb5c7e4665c5c281a9245cbd5dcceccdd2fa7"
+      ],
+      "verdict": "declined",
+      "date": "2026-09-27",
+      "why": "dream covers it"
+    },
+    "cursor/plugins/control-cli": {
+      "shas": [
+        "69289ac517e8a28380c8eca5c6692e8a601fa62c"
+      ],
+      "verdict": "passed",
+      "date": "2026-09-27",
+      "why": "seen in the 2026-09-27 audit list; no interest"
+    },
+    "cursor/plugins/control-ui": {
+      "shas": [
+        "68484fd5418cc893a6bf40e0db45b3001dcf5947"
+      ],
+      "verdict": "passed",
+      "date": "2026-09-27",
+      "why": "seen in the 2026-09-27 audit list; no interest"
+    },
+    "cursor/plugins/correct": {
+      "shas": [
+        "c45e06f48a0982ae19f92c6e83a8cd05988097a3"
+      ],
+      "verdict": "declined",
+      "date": "2026-10-18",
+      "why": "not wanted"
+    },
+    "cursor/plugins/create-formal-verification-skill": {
+      "shas": [
+        "92f7aa4fa966b857dd7fcc994b3c59650767c878",
+        "fbee46392b849f790085c0f2cf3924278a0477bc"
+      ],
+      "verdict": "declined",
+      "date": "2026-10-24",
+      "why": "Cursor-only; re-recorded 2026-10-31 after an upstream edit, verdict unchanged"
+    },
+    "cursor/plugins/create-learning-path": {
+      "shas": [
+        "1744f1ab457eff46126fcf9de2a60ad6aff7009f"
+      ],
+      "verdict": "declined",
+      "date": "2026-09-27",
+      "why": "mattpocock teach covers it"
+    },
+    "cursor/plugins/create-plugin-scaffold": {
+      "shas": [
+        "f3986e8fbd650f15f31211d04c1695dcbefd0ea5"
+      ],
+      "verdict": "passed",
+      "date": "2026-09-27",
+      "why": "seen in the 2026-09-27 audit list; no interest"
+    },
+    "cursor/plugins/create-verification-skill": {
+      "shas": [
+        "140d033a001e8d27acd14b06004506c43053b199",
+        "553e53efb3fdbe813e9b39c8c5fe29a3a681b69a"
+      ],
+      "verdict": "passed",
+      "date": "2026-10-18",
+      "why": "seen in the 2026-09-27 audit list; no interest; re-recorded 2026-10-18 after an upstream edit, verdict unchanged"
+    },
+    "cursor/plugins/cursor-sdk": {
+      "shas": [
+        "bb070b338da14aa5d0847e793f6f364f25a751c3"
+      ],
+      "verdict": "passed",
+      "date": "2026-09-27",
+      "why": "seen in the 2026-09-27 audit list; no interest"
+    },
+    "cursor/plugins/debug-voice": {
+      "shas": [
+        "c7ee7570e4edfb73439c464d1092873b2d3a7fc5"
+      ],
+      "verdict": "passed",
+      "date": "2026-09-27",
+      "why": "seen in the 2026-09-27 audit list; no interest"
+    },
+    "cursor/plugins/deslop": {
+      "shas": [
+        "1b3827c7f991182149a7abda696af43ff8f17a12"
+      ],
+      "verdict": "stole",
+      "date": "2026-09-27",
+      "why": "its two missing checks went into the code-reviewer subagent; unslop covers prose"
+    },
+    "cursor/plugins/docs-canvas": {
+      "shas": [
+        "f4336aaacf0a9652fea6158aa49a449c55f03479"
+      ],
+      "verdict": "passed",
+      "date": "2026-09-27",
+      "why": "seen in the 2026-09-27 audit list; no interest"
+    },
+    "cursor/plugins/dyl-mode": {
+      "shas": [
+        "a761181b77322e23d784fb651ee2aafe5aaf7fcd"
+      ],
+      "verdict": "declined",
+      "date": "2026-10-18",
+      "why": "Cursor-only"
+    },
+    "cursor/plugins/dyl-ready-pr": {
+      "shas": [
+        "a4a51582bd47530c3aaaad8e369757f8284ed6c2"
+      ],
+      "verdict": "declined",
+      "date": "2026-10-18",
+      "why": "Cursor-only"
+    },
+    "cursor/plugins/dyl-review": {
+      "shas": [
+        "bc2c34309ac0897cd33988e21336e61b1c3a7326"
+      ],
+      "verdict": "declined",
+      "date": "2026-10-18",
+      "why": "Cursor-only"
+    },
+    "cursor/plugins/figure-it-out": {
+      "shas": [
+        "625a53c4d8be54dcca071952859aeaa1e0ccff9c",
+        "a18126c630cfcf2be94a0002bcfb16532d103e91"
+      ],
+      "verdict": "passed",
+      "date": "2026-10-18",
+      "why": "seen in the 2026-09-27 audit list; no interest; re-recorded 2026-12-09 after an upstream edit, verdict unchanged"
+    },
+    "cursor/plugins/fix-ci": {
+      "shas": [
+        "60adbdde5b63ee95cea8180df8080498680e338d"
+      ],
+      "verdict": "passed",
+      "date": "2026-09-27",
+      "why": "seen in the 2026-09-27 audit list; no interest"
+    },
+    "cursor/plugins/fix-merge-conflicts": {
+      "shas": [
+        "2940fe4c7f2ada9c119b5726bf276b834e6754b6"
+      ],
+      "verdict": "passed",
+      "date": "2026-09-27",
+      "why": "seen in the 2026-09-27 audit list; no interest"
+    },
+    "cursor/plugins/get-pr-comments": {
+      "shas": [
+        "396aad5ff7cbe981124e9540ae786a120af77149"
+      ],
+      "verdict": "passed",
+      "date": "2026-09-27",
+      "why": "seen in the 2026-09-27 audit list; no interest"
+    },
+    "cursor/plugins/google-docs": {
+      "shas": [
+        "4885a5adff01c824ca495b8431c4d09dbf8dedb8"
+      ],
+      "verdict": "declined",
+      "date": "2026-09-27",
+      "why": "Cursor-hosted MCP; Cursor-only"
+    },
+    "cursor/plugins/google-drive": {
+      "shas": [
+        "cb717cc090e3fb6ca3a9c43d864b726038c963ec"
+      ],
+      "verdict": "declined",
+      "date": "2026-10-18",
+      "why": "Cursor-only; the google skill (gws) covers Drive"
+    },
+    "cursor/plugins/google-sheets": {
+      "shas": [
+        "201775889a0803c3e40588a77d10e259ee33b860"
+      ],
+      "verdict": "declined",
+      "date": "2026-09-27",
+      "why": "Cursor-hosted MCP; Cursor-only"
+    },
+    "cursor/plugins/google-slides": {
+      "shas": [
+        "3436198068b0a8f770355c23fabbdfef32d124ff"
+      ],
+      "verdict": "declined",
+      "date": "2026-09-27",
+      "why": "Cursor-hosted MCP; Cursor-only"
+    },
+    "cursor/plugins/how": {
+      "shas": [
+        "d7458ef5d6ad940dba66c3a63900d9f88cca9696",
+        "dbddbecf2a911a5216c3a611f20bf95db809a938"
+      ],
+      "verdict": "passed",
+      "date": "2026-10-18",
+      "why": "seen in the 2026-09-27 audit list; no interest; re-recorded 2026-12-09 after an upstream edit, verdict unchanged"
+    },
+    "cursor/plugins/in-your-own-words": {
+      "shas": [
+        "4b2a476a9017863032c8dba9d12f0a2026943292"
+      ],
+      "verdict": "declined",
+      "date": "2026-10-18",
+      "why": "Cursor-only; grilling covers it"
+    },
+    "cursor/plugins/interrogate": {
+      "shas": [
+        "169f5b478f4cb53a4c5ab6046576034b4b07cfe8",
+        "3e70013b0a2374561b5f51c1d175a8f0bace7a04"
+      ],
+      "verdict": "passed",
+      "date": "2026-10-18",
+      "why": "seen in the 2026-09-27 audit list; no interest; re-recorded 2026-10-31 after an upstream edit, verdict unchanged"
+    },
+    "cursor/plugins/ketchup": {
+      "shas": [
+        "9eef27f92f8029137a7bfa7378305b075df9dc4f"
+      ],
+      "verdict": "declined",
+      "date": "2026-10-18",
+      "why": "Cursor-only; r2-handoff's waiting-on-you covers it"
+    },
+    "cursor/plugins/loop-on-ci": {
+      "shas": [
+        "23a3860ad9873408960b285739c2927e70ad49c4"
+      ],
+      "verdict": "passed",
+      "date": "2026-09-27",
+      "why": "seen in the 2026-09-27 audit list; no interest"
+    },
+    "cursor/plugins/maintain-verification-skill": {
+      "shas": [
+        "a2680b91fead45a0b4963d8c367a854956bea59d",
+        "efc2ffcf9000e14e4d1d5f92477e95fe72b499e5"
+      ],
+      "verdict": "passed",
+      "date": "2026-10-18",
+      "why": "seen in the 2026-09-27 audit list; no interest; re-recorded 2026-10-18 after an upstream edit, verdict unchanged"
+    },
+    "cursor/plugins/make-bot-ui": {
+      "shas": [
+        "446342ca35a46af771271e0cd901354a61997589",
+        "7f05b0504297fd22dba9cd9f79edc352ed79987e"
+      ],
+      "verdict": "passed",
+      "date": "2026-10-18",
+      "why": "seen in the 2026-09-27 audit list; no interest; re-recorded 2026-10-18 after an upstream edit, verdict unchanged"
+    },
+    "cursor/plugins/make-pr-easy-to-review": {
+      "shas": [
+        "f5343c095b6a2196b1474aa5013d82b8ceaa2120"
+      ],
+      "verdict": "stole",
+      "date": "2026-09-27",
+      "why": "split check + tree identity on history-only force-push went into r2-pr"
+    },
+    "cursor/plugins/new-branch-and-pr": {
+      "shas": [
+        "860682f0154756f2225daccc6b84fb4360830fd9"
+      ],
+      "verdict": "passed",
+      "date": "2026-09-27",
+      "why": "seen in the 2026-09-27 audit list; no interest"
+    },
+    "cursor/plugins/no-comments": {
+      "shas": [
+        "1789564454c627cb8d4ee8580822d7e368cef122",
+        "25196e15a14ae3c83264eeec5bdb153b7a89829b"
+      ],
+      "verdict": "passed",
+      "date": "2026-10-18",
+      "why": "seen in the 2026-09-27 audit list; no interest; re-recorded 2026-12-09 after an upstream edit, verdict unchanged"
+    },
+    "cursor/plugins/orchestrate": {
+      "shas": [
+        "ff7fc8e3abea9f917b16090a374bf7b86130c4a7"
+      ],
+      "verdict": "passed",
+      "date": "2026-09-27",
+      "why": "seen in the 2026-09-27 audit list; no interest"
+    },
+    "cursor/plugins/origin-api": {
+      "shas": [
+        "803dc25a9aafbf97a2306468c114a428f816f61f"
+      ],
+      "verdict": "declined",
+      "date": "2026-10-18",
+      "why": "Cursor-only (Origin)"
+    },
+    "cursor/plugins/port-github-app-to-origin": {
+      "shas": [
+        "0002dcf487e5a60b76ad9d697d569a91d9638713"
+      ],
+      "verdict": "declined",
+      "date": "2026-10-18",
+      "why": "Cursor-only (Origin)"
+    },
+    "cursor/plugins/poteto-help": {
+      "shas": [
+        "62d7b73db5306800761025fd969cac52354ac6b6",
+        "e6bd086a25f95518f721d5d90f760414f73df773"
+      ],
+      "verdict": "declined",
+      "date": "2026-10-24",
+      "why": "Cursor-only (pstack help); re-recorded 2026-12-09 after an upstream edit, verdict unchanged"
+    },
+    "cursor/plugins/poteto-mode": {
+      "shas": [
+        "82a1941713eb18905b93f7c5b2004664f6722898",
+        "94e889568a91ef0c1bef9ea36c4b1e8fc0250b14"
+      ],
+      "verdict": "declined",
+      "date": "2026-10-18",
+      "why": "principle-* skills cannot self-trigger; useful ones folded in; re-recorded 2026-12-09 after an upstream edit, verdict unchanged"
+    },
+    "cursor/plugins/pr-review-canvas": {
+      "shas": [
+        "1a35b6e87a2762a016bb11e6b986ef5f0d0cb3bb",
+        "d88de04910e71537455eea8dd252631eea408475"
+      ],
+      "verdict": "stole",
+      "date": "2026-09-27",
+      "why": "hunk flag callouts, moved-code detection, generated class: pr-viz tasks"
+    },
+    "cursor/plugins/principle-attack-the-premise": {
+      "shas": [
+        "5ee25b02e701ca3e304122248a412d2372ab097c"
+      ],
+      "verdict": "declined",
+      "date": "2026-10-18",
+      "why": "would belong in diagnosing-bugs, which is not owned; re-recorded 2026-12-09 after an upstream edit, verdict unchanged"
+    },
+    "cursor/plugins/principle-boundary-discipline": {
+      "shas": [
+        "95b2209ce7d15ddbca7c2bf6ef3626ffdc8d595e"
+      ],
+      "verdict": "declined",
+      "date": "2026-09-27",
+      "why": "principle-* skills cannot self-trigger; not folded in; re-recorded 2026-12-09 after an upstream edit, verdict unchanged"
+    },
+    "cursor/plugins/principle-build-the-lever": {
+      "shas": [
+        "8f9b5a931b10839ad5ef71ce43d5411c2c7a1f6b"
+      ],
+      "verdict": "declined",
+      "date": "2026-10-18",
+      "why": "principle-* skills cannot self-trigger; not folded in; re-recorded 2026-12-09 after an upstream edit, verdict unchanged"
+    },
+    "cursor/plugins/principle-encode-lessons-in-structure": {
+      "shas": [
+        "4a96f77fe70e36cb030f9c5efa142f66877bf58a"
+      ],
+      "verdict": "stole",
+      "date": "2026-10-18",
+      "why": "fix-strength ranking went into dream; re-recorded 2026-10-18 after an upstream edit, verdict unchanged"
+    },
+    "cursor/plugins/principle-exhaust-the-design-space": {
+      "shas": [
+        "395a0839126bb231430a9c9da02ebab5422557d5"
+      ],
+      "verdict": "declined",
+      "date": "2026-10-18",
+      "why": "principle-* skills cannot self-trigger; not folded in; re-recorded 2026-10-18 after an upstream edit, verdict unchanged"
+    },
+    "cursor/plugins/principle-experience-first": {
+      "shas": [
+        "5ea51741302cf3af4cc0b90ec70815bd3208dbf2"
+      ],
+      "verdict": "declined",
+      "date": "2026-09-27",
+      "why": "principle-* skills cannot self-trigger; not folded in"
+    },
+    "cursor/plugins/principle-explain-the-number": {
+      "shas": [
+        "7ff00fcf8805872cfb500308ed2bdf5fdd5d6b8b"
+      ],
+      "verdict": "declined",
+      "date": "2026-10-18",
+      "why": "a three-bullet digest of benchmark-checklist, which was installed instead; re-recorded 2026-12-09 after an upstream edit, verdict unchanged"
+    },
+    "cursor/plugins/principle-fix-root-causes": {
+      "shas": [
+        "b5e41168eb5944f583cf1d225e39552a48473dfe"
+      ],
+      "verdict": "declined",
+      "date": "2026-10-18",
+      "why": "principle-* skills cannot self-trigger; not folded in; re-recorded 2026-12-09 after an upstream edit, verdict unchanged"
+    },
+    "cursor/plugins/principle-foundational-thinking": {
+      "shas": [
+        "4571b23e34a5037d44c152d966e37650450c9724"
+      ],
+      "verdict": "declined",
+      "date": "2026-09-27",
+      "why": "principle-* skills cannot self-trigger; not folded in; re-recorded 2026-12-09 after an upstream edit, verdict unchanged"
+    },
+    "cursor/plugins/principle-guard-the-context-window": {
+      "shas": [
+        "0a1d3cfcf4539fe048887174000fecbf2fa40e81"
+      ],
+      "verdict": "declined",
+      "date": "2026-10-18",
+      "why": "principle-* skills cannot self-trigger; not folded in; re-recorded 2026-10-18 after an upstream edit, verdict unchanged"
+    },
+    "cursor/plugins/principle-laziness-protocol": {
+      "shas": [
+        "016c3c7c8dfffd995c1a02135a62248e6625879b"
+      ],
+      "verdict": "declined",
+      "date": "2026-10-18",
+      "why": "would belong in ponytail, which is not owned; re-recorded 2026-10-18 after an upstream edit, verdict unchanged"
+    },
+    "cursor/plugins/principle-make-operations-idempotent": {
+      "shas": [
+        "7c61fe4b203bfae1de7db570af4c57fd0ba0a3d3"
+      ],
+      "verdict": "declined",
+      "date": "2026-10-18",
+      "why": "principle-* skills cannot self-trigger; not folded in; re-recorded 2026-12-09 after an upstream edit, verdict unchanged"
+    },
+    "cursor/plugins/principle-migrate-callers-then-delete-legacy-apis": {
+      "shas": [
+        "57ddd7b27d06ba4ee9e2d3811880476a18b88df6"
+      ],
+      "verdict": "declined",
+      "date": "2026-10-18",
+      "why": "principle-* skills cannot self-trigger; not folded in; re-recorded 2026-10-18 after an upstream edit, verdict unchanged"
+    },
+    "cursor/plugins/principle-minimize-reader-load": {
+      "shas": [
+        "19dd4876d6e92c04caa2729d37ac87ac126d20ed"
+      ],
+      "verdict": "declined",
+      "date": "2026-10-18",
+      "why": "principle-* skills cannot self-trigger; not folded in; re-recorded 2026-12-09 after an upstream edit, verdict unchanged"
+    },
+    "cursor/plugins/principle-model-the-domain": {
+      "shas": [
+        "88ba012f47bd51b2db0758c657610d56f871e1ba"
+      ],
+      "verdict": "declined",
+      "date": "2026-10-18",
+      "why": "principle-* skills cannot self-trigger; not folded in; re-recorded 2026-12-09 after an upstream edit, verdict unchanged"
+    },
+    "cursor/plugins/principle-never-block-on-the-human": {
+      "shas": [
+        "4f59bdc69f79d536b30b0014a563ed3be05b8b62"
+      ],
+      "verdict": "declined",
+      "date": "2026-10-18",
+      "why": "principle-* skills cannot self-trigger; not folded in; re-recorded 2026-10-18 after an upstream edit, verdict unchanged"
+    },
+    "cursor/plugins/principle-outcome-oriented-execution": {
+      "shas": [
+        "c49be0bc74783f0dee013101365ae09b2abb48a2"
+      ],
+      "verdict": "declined",
+      "date": "2026-09-27",
+      "why": "principle-* skills cannot self-trigger; not folded in"
+    },
+    "cursor/plugins/principle-prove-it-works": {
+      "shas": [
+        "1c293b3c3ad0f7cb021858b17e7588d30a0a1acb"
+      ],
+      "verdict": "declined",
+      "date": "2026-10-18",
+      "why": "principle-* skills cannot self-trigger; not folded in; re-recorded 2026-12-09 after an upstream edit, verdict unchanged"
+    },
+    "cursor/plugins/principle-redesign-from-first-principles": {
+      "shas": [
+        "5ca5246cbb0fa08884ce17b0d22c117ae1ad67b8"
+      ],
+      "verdict": "declined",
+      "date": "2026-10-18",
+      "why": "principle-* skills cannot self-trigger; not folded in; re-recorded 2026-10-18 after an upstream edit, verdict unchanged"
+    },
+    "cursor/plugins/principle-separate-before-serializing-shared-state": {
+      "shas": [
+        "6a4c3b876b694097a12003996588f557d2b55d0e"
+      ],
+      "verdict": "declined",
+      "date": "2026-09-27",
+      "why": "principle-* skills cannot self-trigger; not folded in; re-recorded 2026-12-09 after an upstream edit, verdict unchanged"
+    },
+    "cursor/plugins/principle-sequence-verifiable-units": {
+      "shas": [
+        "3998185a29f287f6f30f0909c98ac4e2af5ddb97"
+      ],
+      "verdict": "declined",
+      "date": "2026-09-27",
+      "why": "principle-* skills cannot self-trigger; not folded in; re-recorded 2026-12-09 after an upstream edit, verdict unchanged"
+    },
+    "cursor/plugins/principle-subtract-before-you-add": {
+      "shas": [
+        "b8740ba6f06922d8e7ef3b23f9fb16e0fc4a876f"
+      ],
+      "verdict": "declined",
+      "date": "2026-10-18",
+      "why": "principle-* skills cannot self-trigger; not folded in; re-recorded 2026-10-18 after an upstream edit, verdict unchanged"
+    },
+    "cursor/plugins/principle-test-behavior-not-implementation": {
+      "shas": [
+        "094b9427aa64294afd64d83e9495a5ee303631e0"
+      ],
+      "verdict": "stole",
+      "date": "2026-10-18",
+      "why": "the undefined-imports check went into r2-testing-paradigm; re-recorded 2026-12-09 after an upstream edit, verdict unchanged"
+    },
+    "cursor/plugins/principle-the-algorithm": {
+      "shas": [
+        "0a3dea25422a220d5bb5fe667155762b2200f79e"
+      ],
+      "verdict": "declined",
+      "date": "2026-10-18",
+      "why": "Cursor-only (pstack principle)"
+    },
+    "cursor/plugins/principle-type-system-discipline": {
+      "shas": [
+        "0a04cf83e8499d583296c50a51bc838f69461e37",
+        "852aab0340246c0d0dfd59ea6be962ce40a31272"
+      ],
+      "verdict": "declined",
+      "date": "2026-10-18",
+      "why": "principle-* skills cannot self-trigger; not folded in; re-recorded 2026-12-09 after an upstream edit, verdict unchanged"
+    },
+    "cursor/plugins/ralph-loop": {
+      "shas": [
+        "5c943180ac88bb7b0981071a69712e78cfed7089"
+      ],
+      "verdict": "passed",
+      "date": "2026-09-27",
+      "why": "seen in the 2026-09-27 audit list; no interest"
+    },
+    "cursor/plugins/ralph-loop-help": {
+      "shas": [
+        "8e6a76acc42b71a215edbb29e3ce5a4eea6663a8"
+      ],
+      "verdict": "passed",
+      "date": "2026-09-27",
+      "why": "seen in the 2026-09-27 audit list; no interest"
+    },
+    "cursor/plugins/recall": {
+      "shas": [
+        "960a04784fc4c433391f3b9490129bec2847dd77",
+        "a4ce69d2516715d7205867072d3e00d399fb3419"
+      ],
+      "verdict": "passed",
+      "date": "2026-10-18",
+      "why": "seen in the 2026-09-27 audit list; no interest; re-recorded 2026-12-09 after an upstream edit, verdict unchanged"
+    },
+    "cursor/plugins/reflect": {
+      "shas": [
+        "a2f1b1ace7f32928a99321829cc1d2e5ebde0f01",
+        "e7bcc3aa18174a4103fdafdf947c8098cc0d8e16"
+      ],
+      "verdict": "stole",
+      "date": "2026-10-24",
+      "why": "its lenses went into dream (wip/dream); re-recorded 2026-12-09 after an upstream edit, verdict unchanged"
+    },
+    "cursor/plugins/reproduce-and-fix-issues": {
+      "shas": [
+        "4217748c59f599c4763a0f436ad8a123f6ce3681"
+      ],
+      "verdict": "passed",
+      "date": "2026-09-27",
+      "why": "seen in the 2026-09-27 audit list; no interest; re-recorded 2026-12-09 after an upstream edit, verdict unchanged"
+    },
+    "cursor/plugins/review-and-ship": {
+      "shas": [
+        "000e7537949adcbd60c49e1723e55cc700a5a62f"
+      ],
+      "verdict": "passed",
+      "date": "2026-09-27",
+      "why": "seen in the 2026-09-27 audit list; no interest"
+    },
+    "cursor/plugins/review-plugin-submission": {
+      "shas": [
+        "37b0982e30c290d09fa8fdfd44334c8ebab22d74"
+      ],
+      "verdict": "passed",
+      "date": "2026-09-27",
+      "why": "seen in the 2026-09-27 audit list; no interest"
+    },
+    "cursor/plugins/run-learning-retrospective": {
+      "shas": [
+        "d8f465c9eb1a4d087b16423aafd40c85a9fc7dba"
+      ],
+      "verdict": "declined",
+      "date": "2026-09-27",
+      "why": "mattpocock teach covers it"
+    },
+    "cursor/plugins/run-smoke-tests": {
+      "shas": [
+        "fb0337f699926eb5835a82cf9de2b8c9078bd9f4"
+      ],
+      "verdict": "passed",
+      "date": "2026-09-27",
+      "why": "seen in the 2026-09-27 audit list; no interest"
+    },
+    "cursor/plugins/setup-benny": {
+      "shas": [
+        "8e65a6c8c6cafdf257148fb3c8a1699e02e12c07"
+      ],
+      "verdict": "passed",
+      "date": "2026-09-27",
+      "why": "seen in the 2026-09-27 audit list; no interest; re-recorded 2026-12-09 after an upstream edit, verdict unchanged"
+    },
+    "cursor/plugins/setup-pstack": {
+      "shas": [
+        "7358536071ed21b257da26adc1aec452c3d46466",
+        "bace8014f1c1a4e21d97408337095a27bf96255a"
+      ],
+      "verdict": "passed",
+      "date": "2026-10-18",
+      "why": "seen in the 2026-09-27 audit list; no interest; re-recorded 2026-12-09 after an upstream edit, verdict unchanged"
+    },
+    "cursor/plugins/sharpen": {
+      "shas": [
+        "2a03402b704012a626e9351b4db9c05cfd3afd20"
+      ],
+      "verdict": "declined",
+      "date": "2026-10-24",
+      "why": "a one-paragraph self-check nudge; grilling and steelman cover the need; re-recorded 2026-12-09 after an upstream edit, verdict unchanged"
+    },
+    "cursor/plugins/show-me-your-work": {
+      "shas": [
+        "387fe5719094db373532fc2328c4e64f7900d7e1",
+        "bf64d5de06efce56152c4a6030a084213c69b228"
+      ],
+      "verdict": "declined",
+      "date": "2026-10-18",
+      "why": "not wanted; re-recorded 2026-12-09 after an upstream edit, verdict unchanged"
+    },
+    "cursor/plugins/swarm": {
+      "shas": [
+        "0848ef87411d1d1f528e3e7ba8af4c86e1861479",
+        "cf1deb77e2c7b83f9bda0551430ea166bf062977"
+      ],
+      "verdict": "passed",
+      "date": "2026-10-24",
+      "why": "seen in the 2026-09-27 audit list; no interest; re-recorded 2026-12-09 after an upstream edit, verdict unchanged"
+    },
+    "cursor/plugins/tailscale-setup": {
+      "shas": [
+        "e723f83bd3f0322f27712f76589062a0440c7316"
+      ],
+      "verdict": "declined",
+      "date": "2026-10-18",
+      "why": "Cursor-only (Grok Bot tailnet setup); re-recorded 2026-12-09 after an upstream edit, verdict unchanged"
+    },
+    "cursor/plugins/tdd": {
+      "shas": [
+        "ca6f24c963001d9d518db2936dfe3d12f29b4e94"
+      ],
+      "verdict": "declined",
+      "date": "2026-09-27",
+      "why": "r2-testing-paradigm already has the loop incl. red for the intended reason"
+    },
+    "cursor/plugins/teach": {
+      "shas": [
+        "6146b65c4543af52c2693e844fc0ac4e4c010fae",
+        "a7846077d5116f0149b4e6516b473f8b37e95c5e"
+      ],
+      "verdict": "declined",
+      "date": "2026-10-18",
+      "why": "needs pstack how/why/unslop; teach-viz task wraps mattpocock teach instead; re-recorded 2026-12-09 after an upstream edit, verdict unchanged"
+    },
+    "cursor/plugins/technical-writing": {
+      "shas": [
+        "6f53776d935064370738bebe79f9fc8f39987ade",
+        "c4079df3e31204299d8ae999508c08dad06d774c"
+      ],
+      "verdict": "passed",
+      "date": "2026-10-18",
+      "why": "seen in the 2026-09-27 audit list; no interest; re-recorded 2026-12-09 after an upstream edit, verdict unchanged"
+    },
+    "cursor/plugins/thermo-nuclear-code-quality-review": {
+      "shas": [
+        "ac76a2bc88bb2d895e83ab1788aa584a82346cfc",
+        "ac76a2bc88bb2d895e83ab1788aa584a82346cfc"
+      ],
+      "verdict": "passed",
+      "date": "2026-09-27",
+      "why": "seen in the 2026-09-27 audit list; no interest"
+    },
+    "cursor/plugins/thermo-nuclear-review": {
+      "shas": [
+        "1aa5dfd03bc75bc9d0b250fa9a31826cb2a32cb4"
+      ],
+      "verdict": "passed",
+      "date": "2026-09-27",
+      "why": "seen in the 2026-09-27 audit list; no interest"
+    },
+    "cursor/plugins/thermos": {
+      "shas": [
+        "e7aeeafd1ed4200f4f6481136d3c3a92dc993011"
+      ],
+      "verdict": "passed",
+      "date": "2026-09-27",
+      "why": "seen in the 2026-09-27 audit list; no interest"
+    },
+    "cursor/plugins/triage-issue-reports": {
+      "shas": [
+        "93c138d2378cff1cdc4f8a9c01e651eb627b626c"
+      ],
+      "verdict": "passed",
+      "date": "2026-09-27",
+      "why": "seen in the 2026-09-27 audit list; no interest; re-recorded 2026-12-09 after an upstream edit, verdict unchanged"
+    },
+    "cursor/plugins/typescript-best-practices": {
+      "shas": [
+        "e1e5aa7c97ed39c425d60d933a96424a3f14539e"
+      ],
+      "verdict": "passed",
+      "date": "2026-10-18",
+      "why": "seen in the 2026-09-27 audit list; no interest; re-recorded 2026-10-18 after an upstream edit, verdict unchanged"
+    },
+    "cursor/plugins/verify-this": {
+      "shas": [
+        "54bcf49ad0cc6256a90750fdbec7e27f79eb3d39"
+      ],
+      "verdict": "passed",
+      "date": "2026-09-27",
+      "why": "seen in the 2026-09-27 audit list; no interest"
+    },
+    "cursor/plugins/weekly-review": {
+      "shas": [
+        "216e855f7831afacac92c46345fee2ea4ba14629"
+      ],
+      "verdict": "passed",
+      "date": "2026-09-27",
+      "why": "seen in the 2026-09-27 audit list; no interest"
+    },
+    "cursor/plugins/what-did-i-get-done": {
+      "shas": [
+        "e6772b22b74998fc25cd8663981b6ac30cd91613"
+      ],
+      "verdict": "passed",
+      "date": "2026-09-27",
+      "why": "seen in the 2026-09-27 audit list; no interest"
+    },
+    "cursor/plugins/why": {
+      "shas": [
+        "99397830ddc11c8d7118272a4a3b2e59c8803891"
+      ],
+      "verdict": "passed",
+      "date": "2026-10-18",
+      "why": "seen in the 2026-09-27 audit list; no interest; re-recorded 2026-12-09 after an upstream edit, verdict unchanged"
+    },
+    "cursor/plugins/workflow-from-chats": {
+      "shas": [
+        "a5170df9d84a937c210eb7739bff00451f9aa8cb"
+      ],
+      "verdict": "passed",
+      "date": "2026-09-27",
+      "why": "seen in the 2026-09-27 audit list; no interest"
+    },
+    "cursor/plugins/x-api-mcp-guide": {
+      "shas": [
+        "a267cb00c9484b68c3771aabb002316a797ff9ae"
+      ],
+      "verdict": "passed",
+      "date": "2026-10-24",
+      "why": "seen in the 2026-09-27 audit list; no interest; re-recorded 2026-12-09 after an upstream edit, verdict unchanged"
+    },
+    "cursor/plugins/x-chat": {
+      "shas": [
+        "0d2b97a920d28d6800f2b9a1363b2df3b85bf895"
+      ],
+      "verdict": "passed",
+      "date": "2026-09-27",
+      "why": "seen in the 2026-09-27 audit list; no interest"
+    },
+    "cursor/plugins/x-money-guide": {
+      "shas": [
+        "a40a45126b722fde304ced688cfd055642953d85"
+      ],
+      "verdict": "passed",
+      "date": "2026-09-27",
+      "why": "seen in the 2026-09-27 audit list; no interest"
+    },
+    "mattpocock/skills/chief-of-staff": {
+      "shas": [
+        "d823bf86956c570f74545e93b77b25338b437671"
+      ],
+      "verdict": "declined",
+      "date": "2026-11-24",
+      "why": "delegate-and-remember wiki; Joseph uses wayfinder instead; re-reviewed 2026-11-24"
+    },
+    "mattpocock/skills/claude-handoff": {
+      "shas": [
+        "77f82fc59c89c3a83ed5a92521dc2869f0533724"
+      ],
+      "verdict": "declined",
+      "date": "2026-10-18",
+      "why": "handoff covers it; re-recorded 2026-10-18 after an upstream edit, verdict unchanged"
+    },
+    "mattpocock/skills/git-guardrails-claude-code": {
+      "shas": [
+        "58bcdd875b164093b95f436fa32a65c6cb5eb572"
+      ],
+      "verdict": "passed",
+      "date": "2026-09-27",
+      "why": "seen in the 2026-09-27 audit list; no interest"
+    },
+    "mattpocock/skills/grill-me": {
+      "shas": [
+        "3947ff9c4ad980d14fc07fccbf659d47c114e81d"
+      ],
+      "verdict": "declined",
+      "date": "2026-09-27",
+      "why": "grilling / grill-me-viz replace it"
+    },
+    "mattpocock/skills/grill-with-docs": {
+      "shas": [
+        "62b9efb6f991d1b229adee7506962f13ced0c499"
+      ],
+      "verdict": "declined",
+      "date": "2026-09-27",
+      "why": "grilling covers it"
+    },
+    "mattpocock/skills/handoff": {
+      "shas": [
+        "d71825f2bcfb10e2f60ef00866952c9d28213584"
+      ],
+      "verdict": "stole",
+      "date": "2026-10-18",
+      "why": "forked as owned skill r2-handoff (upstream paragraphs kept verbatim; section list, rescue mode added); see skills/r2-handoff/PROVENANCE.md; re-recorded 2026-12-09 after an upstream edit, verdict unchanged"
+    },
+    "mattpocock/skills/loop-me": {
+      "shas": [
+        "e58a474ca80feffdeb28842bc3bdee37da6510e7"
+      ],
+      "verdict": "passed",
+      "date": "2026-09-27",
+      "why": "seen in the 2026-09-27 audit list; no interest"
+    },
+    "mattpocock/skills/migrate-to-shoehorn": {
+      "shas": [
+        "ae4f965e204fc93cedbc4e2c306e92829d93f800"
+      ],
+      "verdict": "declined",
+      "date": "2026-09-27",
+      "why": "not needed"
+    },
+    "mattpocock/skills/pr": {
+      "shas": [
+        "84dd4fb2f068e9f6282690235d20dd505b418119"
+      ],
+      "verdict": "declined",
+      "date": "2026-10-18",
+      "why": "r2-pr is the owned PR-body skill; re-recorded 2026-10-18 after an upstream edit, verdict unchanged"
+    },
+    "mattpocock/skills/retro": {
+      "shas": [
+        "9b22ff709f52cb435371bf75dfafca6fd4d1220d"
+      ],
+      "verdict": "declined",
+      "date": "2026-09-27",
+      "why": "not wanted; re-recorded 2026-12-09 after an upstream edit, verdict unchanged"
+    },
+    "mattpocock/skills/scaffold-exercises": {
+      "shas": [
+        "d87df28e7d8abb4e57ecc6e47d71c274d16054c7"
+      ],
+      "verdict": "declined",
+      "date": "2026-09-27",
+      "why": "not needed"
+    },
+    "mattpocock/skills/setup-pre-commit": {
+      "shas": [
+        "1b9708168263067adb4684d06ebb8f4ccfe9682c"
+      ],
+      "verdict": "passed",
+      "date": "2026-09-27",
+      "why": "seen in the 2026-09-27 audit list; no interest"
+    },
+    "mattpocock/skills/setup-ts-deep-modules": {
+      "shas": [
+        "75d5b870da2d71c08e86dbf24ebb29f78ffcbd4e"
+      ],
+      "verdict": "passed",
+      "date": "2026-09-27",
+      "why": "seen in the 2026-09-27 audit list; no interest; re-recorded 2026-12-09 after an upstream edit, verdict unchanged"
+    },
+    "mattpocock/skills/tdd": {
+      "shas": [
+        "01eadaa34e7c9a63a67d6dc3cce1cc81b0e49985"
+      ],
+      "verdict": "declined",
+      "date": "2026-10-18",
+      "why": "uninstalled; r2-testing-paradigm is the one testing skill; re-recorded 2026-10-18 after an upstream edit, verdict unchanged"
+    },
+    "vercel-labs/skills/pr-labeling": {
+      "shas": [
+        "7420be30bea97f914503206ae7c85413dfa5a4d6"
+      ],
+      "verdict": "declined",
+      "date": "2026-10-18",
+      "why": "only for maintainers of the vercel-labs/skills CLI repo"
+    },
+    "vercel-labs/skills/triage": {
+      "shas": [
+        "5e8c1244dcee4964c11f73a5a0c9c9fadbadfca1",
+        "3a0078f3c414d89af1e2c6dabb2227b13837a828"
+      ],
+      "verdict": "declined",
+      "date": "2026-10-24",
+      "why": "only for maintainers of the vercel-labs/skills CLI repo; re-recorded 2026-11-07 after an upstream edit, verdict unchanged"
+    },
+    "cursor/plugins/ketchup-video": {
+      "shas": [
+        "c0c614288dea9f413a418064d7e7d37791dd9e5e"
+      ],
+      "verdict": "declined",
+      "date": "2026-10-24",
+      "why": "a /ketchup catch-up as a silent slide video; pr-viz and viz already make films; re-recorded 2026-10-31 after an upstream edit, verdict unchanged"
+    },
+    "cursor/plugins/maintain-formal-verification-skill": {
+      "shas": [
+        "5d2f7f2228a3b771ca5b03124fc265ddfc53c5fc",
+        "d56ef9ce9951b118f59db13e0baa0d33083e02b8"
+      ],
+      "verdict": "declined",
+      "date": "2026-10-24",
+      "why": "twin of create-formal-verification-skill (declined); no TLA+ models here to maintain"
+    },
+    "cursor/plugins/statechart": {
+      "shas": [
+        "700c456cc9d63e5dc29dcf25a9f1dfc4f9bccbd3"
+      ],
+      "verdict": "declined",
+      "date": "2026-10-24",
+      "why": "Mermaid statecharts from a TLA+ model; no TLA+ here, and viz draws state machines; re-recorded 2026-12-09 after an upstream edit, verdict unchanged"
+    },
+    "mattpocock/skills/software-factory": {
+      "shas": [
+        "ba4adc45935e8c24d6bed9b869792e4436ad5979"
+      ],
+      "verdict": "declined",
+      "date": "2026-11-24",
+      "why": "Vocabulary for designing an agent software factory; Joseph: not used, wayfinder instead; re-reviewed 2026-11-24 after an upstream edit"
+    },
+    "cursor/plugins/safe-transactions": {
+      "shas": [
+        "2f2665258206cd1b546bf32b6aa4e971102b2ae3"
+      ],
+      "verdict": "declined",
+      "date": "2026-12-09",
+      "why": "crypto (Morpho) transactions; not wanted"
+    },
+    "levnikolaevich/claude-code-skills/ln-11-opportunity-evaluator": {
+      "shas": [
+        "240a99ac81218ee71e4d97397ef58ddd612f1fc8"
+      ],
+      "verdict": "declined",
+      "date": "2026-12-09",
+      "why": "uninstalled in the 2026-12-09 audit: a builder, not a review lens, switched off in both agents and never used"
+    },
+    "levnikolaevich/claude-code-skills/ln-12-product-requirements-builder": {
+      "shas": [
+        "58e42cc4eea42ff5b79bf1f1c962ca2d9ea7cf5a"
+      ],
+      "verdict": "declined",
+      "date": "2026-12-09",
+      "why": "uninstalled in the 2026-12-09 audit: a builder, not a review lens, switched off in both agents and never used"
+    },
+    "levnikolaevich/claude-code-skills/ln-13-interaction-design-builder": {
+      "shas": [
+        "f45ff11c6316e94448889c0f0508826d4d01659d"
+      ],
+      "verdict": "declined",
+      "date": "2026-12-09",
+      "why": "uninstalled in the 2026-12-09 audit: a builder, not a review lens, switched off in both agents and never used"
+    },
+    "levnikolaevich/claude-code-skills/ln-21-system-design-baseline-builder": {
+      "shas": [
+        "1e522c3d54ed470c1a489742417734e91423a6ba"
+      ],
+      "verdict": "declined",
+      "date": "2026-12-09",
+      "why": "uninstalled in the 2026-12-09 audit: a builder, not a review lens, switched off in both agents and never used"
+    },
+    "levnikolaevich/claude-code-skills/ln-22-current-architecture-documenter": {
+      "shas": [
+        "dcca4ea12850bf66ea7a63e6f2f4b26134975be8"
+      ],
+      "verdict": "declined",
+      "date": "2026-12-09",
+      "why": "uninstalled in the 2026-12-09 audit: a builder, not a review lens, switched off in both agents and never used"
+    },
+    "levnikolaevich/claude-code-skills/ln-23-system-design-proposal-builder": {
+      "shas": [
+        "a0aeb6d4183302a4e2ef6e7d6aaed162f17717db"
+      ],
+      "verdict": "declined",
+      "date": "2026-12-09",
+      "why": "uninstalled in the 2026-12-09 audit: a builder, not a review lens, switched off in both agents and never used"
+    },
+    "levnikolaevich/claude-code-skills/ln-24-architecture-decision-recorder": {
+      "shas": [
+        "6498c0d50c8b0e2b2f6e1027545c1a31e6cdad6f"
+      ],
+      "verdict": "declined",
+      "date": "2026-12-09",
+      "why": "uninstalled in the 2026-12-09 audit: a builder, not a review lens, switched off in both agents and never used"
+    },
+    "levnikolaevich/claude-code-skills/ln-25-architecture-diagram-builder": {
+      "shas": [
+        "1af3be88e76753a31e39baa0ac3e75e64fe85580"
+      ],
+      "verdict": "declined",
+      "date": "2026-12-09",
+      "why": "uninstalled in the 2026-12-09 audit: a builder, not a review lens, switched off in both agents and never used"
+    },
+    "levnikolaevich/claude-code-skills/ln-26-architecture-migration-planner": {
+      "shas": [
+        "3e3e52b93f2cb33551b42d4bba0ce64181734637"
+      ],
+      "verdict": "declined",
+      "date": "2026-12-09",
+      "why": "uninstalled in the 2026-12-09 audit: a builder, not a review lens, switched off in both agents and never used"
+    },
+    "levnikolaevich/claude-code-skills/ln-31-delivery-plan-builder": {
+      "shas": [
+        "a54ed59bb96c70ef4eb12ae1a8e9c9aaf3882f90"
+      ],
+      "verdict": "declined",
+      "date": "2026-12-09",
+      "why": "uninstalled in the 2026-12-09 audit: a builder, not a review lens, switched off in both agents and never used"
+    },
+    "levnikolaevich/claude-code-skills/ln-32-test-strategy-planner": {
+      "shas": [
+        "515bd76c98f7b03c4ba2fcaf1f7910db236f4b67"
+      ],
+      "verdict": "declined",
+      "date": "2026-12-09",
+      "why": "uninstalled in the 2026-12-09 audit: a builder, not a review lens, switched off in both agents and never used"
+    },
+    "levnikolaevich/claude-code-skills/ln-33-plan-reviewer": {
+      "shas": [
+        "60787b89e6cb8880b7e2e0472a06ba4b5d029580"
+      ],
+      "verdict": "declined",
+      "date": "2026-12-09",
+      "why": "uninstalled in the 2026-12-09 audit: a builder, not a review lens, switched off in both agents and never used"
+    },
+    "levnikolaevich/claude-code-skills/ln-41-surgical-change-implementer": {
+      "shas": [
+        "434629b195b57669dff37f82af6d154ea785d64e"
+      ],
+      "verdict": "declined",
+      "date": "2026-12-09",
+      "why": "uninstalled in the 2026-12-09 audit: a builder, not a review lens, switched off in both agents and never used"
+    },
+    "levnikolaevich/claude-code-skills/ln-42-dependency-upgrader": {
+      "shas": [
+        "9fe256e0ac4fe9262a6d14295494ecef93fc64c5"
+      ],
+      "verdict": "declined",
+      "date": "2026-12-09",
+      "why": "uninstalled in the 2026-12-09 audit: a builder, not a review lens, switched off in both agents and never used"
+    },
+    "levnikolaevich/claude-code-skills/ln-43-code-modernizer": {
+      "shas": [
+        "9294f7729eae32c29dc79bc15b7421ed2ea2d66c"
+      ],
+      "verdict": "declined",
+      "date": "2026-12-09",
+      "why": "uninstalled in the 2026-12-09 audit: a builder, not a review lens, switched off in both agents and never used"
+    },
+    "levnikolaevich/claude-code-skills/ln-44-performance-optimizer": {
+      "shas": [
+        "4b522452d2ac4aca3ad7bc8166769835a51bea2d"
+      ],
+      "verdict": "declined",
+      "date": "2026-12-09",
+      "why": "uninstalled in the 2026-12-09 audit: a builder, not a review lens, switched off in both agents and never used"
+    },
+    "levnikolaevich/claude-code-skills/ln-45-benchmark-comparator": {
+      "shas": [
+        "e77f9a37a8df876679c7bfa6c36e23028f5b252b"
+      ],
+      "verdict": "declined",
+      "date": "2026-12-09",
+      "why": "uninstalled in the 2026-12-09 audit: a builder, not a review lens, switched off in both agents and never used"
+    },
+    "levnikolaevich/claude-code-skills/ln-46-quality-gate-engineer": {
+      "shas": [
+        "8491f2728d8dbe70f2d20a9b7c302d50e109afdd"
+      ],
+      "verdict": "declined",
+      "date": "2026-12-09",
+      "why": "uninstalled in the 2026-12-09 audit: a builder, not a review lens, switched off in both agents and never used"
+    },
+    "levnikolaevich/claude-code-skills/ln-51-acceptance-test-builder": {
+      "shas": [
+        "906fe3664934a3c0ad875909fd9eed17aa146106"
+      ],
+      "verdict": "declined",
+      "date": "2026-12-09",
+      "why": "uninstalled in the 2026-12-09 audit: a builder, not a review lens, switched off in both agents and never used"
+    },
+    "levnikolaevich/claude-code-skills/ln-61-repository-publisher": {
+      "shas": [
+        "e9a110f3f70200b67bcce23f1cf233420d3685f1"
+      ],
+      "verdict": "declined",
+      "date": "2026-12-09",
+      "why": "uninstalled in the 2026-12-09 audit: a builder, not a review lens, switched off in both agents and never used"
+    },
+    "levnikolaevich/claude-code-skills/ln-62-release-publisher": {
+      "shas": [
+        "9503cdac9eca3cba57f0ac67e7f016475f705479"
+      ],
+      "verdict": "declined",
+      "date": "2026-12-09",
+      "why": "uninstalled in the 2026-12-09 audit: a builder, not a review lens, switched off in both agents and never used"
+    },
+    "levnikolaevich/claude-code-skills/ln-63-deployment-engineer": {
+      "shas": [
+        "5b3c9af45bbc5c79246a8dfe0c6956d8fb8c254b"
+      ],
+      "verdict": "declined",
+      "date": "2026-12-09",
+      "why": "uninstalled in the 2026-12-09 audit: a builder, not a review lens, switched off in both agents and never used"
+    },
+    "levnikolaevich/claude-code-skills/ln-64-community-announcer": {
+      "shas": [
+        "25d2153f30a95321892c00afb3d531386a4df9b1"
+      ],
+      "verdict": "declined",
+      "date": "2026-12-09",
+      "why": "uninstalled in the 2026-12-09 audit: a builder, not a review lens, switched off in both agents and never used"
+    },
+    "levnikolaevich/claude-code-skills/ln-71-operations-investigator": {
+      "shas": [
+        "a276cf6d5390081f5627b6d547de83dff1d8a7cc"
+      ],
+      "verdict": "declined",
+      "date": "2026-12-09",
+      "why": "uninstalled in the 2026-12-09 audit: a builder, not a review lens, switched off in both agents and never used"
+    },
+    "levnikolaevich/claude-code-skills/ln-72-product-outcome-evaluator": {
+      "shas": [
+        "05034eef504701d60644976cb81c9da24a57f651"
+      ],
+      "verdict": "declined",
+      "date": "2026-12-09",
+      "why": "uninstalled in the 2026-12-09 audit: a builder, not a review lens, switched off in both agents and never used"
+    },
+    "levnikolaevich/claude-code-skills/ln-81-skill-reviewer": {
+      "shas": [
+        "4e912f5a79057b996458403b78f31cca6792384b"
+      ],
+      "verdict": "declined",
+      "date": "2026-12-09",
+      "why": "uninstalled in the 2026-12-09 audit: a builder, not a review lens, switched off in both agents and never used"
+    },
+    "levnikolaevich/claude-code-skills/ln-91-engineering-baseline-builder": {
+      "shas": [
+        "f9a31964ef655f21f0434f9d0d2ac7f6a87d91ec"
+      ],
+      "verdict": "declined",
+      "date": "2026-12-09",
+      "why": "uninstalled in the 2026-12-09 audit: a builder, not a review lens, switched off in both agents and never used"
+    },
+    "levnikolaevich/claude-code-skills/ln-92-container-engineer": {
+      "shas": [
+        "f76f25fc2d2037d2e86e5a16161ee84f1aedc2be"
+      ],
+      "verdict": "declined",
+      "date": "2026-12-09",
+      "why": "uninstalled in the 2026-12-09 audit: a builder, not a review lens, switched off in both agents and never used"
+    },
+    "levnikolaevich/claude-code-skills/ln-93-configuration-engineer": {
+      "shas": [
+        "9589de3fe13f801c9e4895cecb7fdff023c710ce"
+      ],
+      "verdict": "declined",
+      "date": "2026-12-09",
+      "why": "uninstalled in the 2026-12-09 audit: a builder, not a review lens, switched off in both agents and never used"
+    },
+    "levnikolaevich/claude-code-skills/ln-94-authentication-engineer": {
+      "shas": [
+        "19fc5a077708cc143ea2895fe7ba7353d30af884"
+      ],
+      "verdict": "declined",
+      "date": "2026-12-09",
+      "why": "uninstalled in the 2026-12-09 audit: a builder, not a review lens, switched off in both agents and never used"
+    },
+    "levnikolaevich/claude-code-skills/ln-95-resource-authorization-engineer": {
+      "shas": [
+        "dc63a225cafbd2096be26d7671fdc134668aa743"
+      ],
+      "verdict": "declined",
+      "date": "2026-12-09",
+      "why": "uninstalled in the 2026-12-09 audit: a builder, not a review lens, switched off in both agents and never used"
+    },
+    "levnikolaevich/claude-code-skills/ln-96-error-handling-engineer": {
+      "shas": [
+        "ff8eaa06677d79bc3b220a526112933f8259b3e4"
+      ],
+      "verdict": "declined",
+      "date": "2026-12-09",
+      "why": "uninstalled in the 2026-12-09 audit: a builder, not a review lens, switched off in both agents and never used"
+    },
+    "levnikolaevich/claude-code-skills/ln-97-observability-engineer": {
+      "shas": [
+        "de3488562785692dc5551be07e99821dd8f276e9"
+      ],
+      "verdict": "declined",
+      "date": "2026-12-09",
+      "why": "uninstalled in the 2026-12-09 audit: a builder, not a review lens, switched off in both agents and never used"
+    },
+    "levnikolaevich/claude-code-skills/ln-98-mutation-reliability-engineer": {
+      "shas": [
+        "ffd7920b9195bcad7def3c72744c26d76172dfdd"
+      ],
+      "verdict": "declined",
+      "date": "2026-12-09",
+      "why": "uninstalled in the 2026-12-09 audit: a builder, not a review lens, switched off in both agents and never used"
+    },
+    "levnikolaevich/claude-code-skills/ln-99-database-lifecycle-engineer": {
+      "shas": [
+        "69bdcd51ca799790ae2a65c59e6f746514baaf1f"
+      ],
+      "verdict": "declined",
+      "date": "2026-12-09",
+      "why": "uninstalled in the 2026-12-09 audit: a builder, not a review lens, switched off in both agents and never used"
+    },
+    "alexgreensh/anidoodle/directory-edition": {
+      "shas": [
+        "20ee875225f5077399b0830a3f0bad5350061d33"
+      ],
+      "verdict": "passed",
+      "date": "2026-12-09",
+      "why": "the same anidoodle repackaged without the engine; the full one is installed"
+    },
+    "cursor/plugins/recheck-config": {
+      "shas": [
+        "6bc423cfd9bc3ade72b91f3ee4d5cd75e98a5b3d"
+      ],
+      "verdict": "passed",
+      "date": "2026-12-09",
+      "why": "Redocly Markdown linting; Redocly isn't used"
+    },
+    "cursor/plugins/recheck-lint": {
+      "shas": [
+        "c98379314d7d8c683dfae6b8ebd20acfe1bd368b"
+      ],
+      "verdict": "passed",
+      "date": "2026-12-09",
+      "why": "Redocly Markdown linting; Redocly isn't used"
+    },
+    "cursor/plugins/redocly": {
+      "shas": [
+        "8fea1a4e9622559535934e2e3b5dd93b04ab953f"
+      ],
+      "verdict": "passed",
+      "date": "2026-12-09",
+      "why": "Redocly isn't used"
+    },
+    "cursor/plugins/redocly-api-docs": {
+      "shas": [
+        "e5b1171e1bade18815e750c5f98d3de5f94ae6e5"
+      ],
+      "verdict": "passed",
+      "date": "2026-12-09",
+      "why": "Redocly isn't used"
+    },
+    "cursor/plugins/redocly-authoring": {
+      "shas": [
+        "7e638795232f21d9933976807dfb654c1ba3d512"
+      ],
+      "verdict": "passed",
+      "date": "2026-12-09",
+      "why": "Redocly isn't used"
+    },
+    "cursor/plugins/redocly-cli": {
+      "shas": [
+        "899350126a9162f9f5f86c3cf16ade7c3d961807"
+      ],
+      "verdict": "passed",
+      "date": "2026-12-09",
+      "why": "Redocly isn't used"
+    },
+    "cursor/plugins/redocly-lint-rules": {
+      "shas": [
+        "3ed17bf3d037531bc772e49088400674239336e8"
+      ],
+      "verdict": "passed",
+      "date": "2026-12-09",
+      "why": "Redocly isn't used"
+    },
+    "cursor/plugins/personalize-with-prosocial": {
+      "shas": [
+        "4b92290602036c055e56bdccbc07fdbec3e547d0"
+      ],
+      "verdict": "passed",
+      "date": "2026-12-09",
+      "why": "needs a paid ProSocial account, which the user doesn't have"
+    },
+    "cursor/plugins/no-prose": {
+      "shas": [
+        "15af317b4fc2cd368b536dd6793dcb815396505f",
+        "fb8360ac759260d643a7e66bfb97d9ed2b7d07b4"
+      ],
+      "verdict": "passed",
+      "date": "2026-12-09",
+      "why": "its only addition is costly blinded-ablation runs, which won't be done; compared in ~/.agents/state/ai-setup-audit/no-prose-comparison.md"
+    },
+    "mattpocock/skills/perfect-docs": {
+      "shas": [
+        "bc7f1c6302bd847b8a98a7e2dc9096e3c36c9379"
+      ],
+      "verdict": "passed",
+      "date": "2026-12-09",
+      "why": "unfinished upstream and built for a public docs site; four of its rules went into r2-sdlc-documentation-philosophy"
+    }
+  }
+}

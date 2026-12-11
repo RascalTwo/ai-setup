@@ -1,0 +1,40 @@
+# Ruler workspace artifacts we don't use (rules are managed elsewhere)
+*.bak
+/AGENTS.md
+/CLAUDE.md
+node_modules/
+# NOTE: .claude/agents/ and .codex/agents/ ARE committed on purpose,
+# so `install.ts` can symlink them without requiring Ruler at install time.
+
+
+# Ruler's backups of the files it regenerates (0.3.45+ names them *.ruler-generated).
+/*.bak.ruler-generated
+
+# START Ruler Generated Files
+/.claude/agents/.ruler-managed.json
+/.claude/agents/code-reviewer.md
+/.claude/agents/docs-currency-reviewer.md
+/.claude/agents/fidelity-reviewer.md
+/.claude/agents/qa-validator.md
+/.claude/agents/reuse-reviewer.md
+/.claude/agents/security-reviewer.md
+/.claude/agents/test-reviewer.md
+/.codex/agents/.ruler-managed.json
+/.codex/agents/code-reviewer.toml
+/.codex/agents/docs-currency-reviewer.toml
+/.codex/agents/fidelity-reviewer.toml
+/.codex/agents/qa-validator.toml
+/.codex/agents/reuse-reviewer.toml
+/.codex/agents/security-reviewer.toml
+/.codex/agents/test-reviewer.toml
+/AGENTS.md.bak
+/CLAUDE.md.bak
+# END Ruler Generated Files
+
+# Re-include the compiled reviewers. They are committed on purpose so install.ts
+# can symlink them without Ruler. Must sit AFTER the Ruler block (last match
+# wins), and .claude needs its own negation because ~/.gitignore ignores
+# .claude globally — negating only /.claude/agents recovers 7 of 14 files.
+!/.claude/
+!/.claude/agents/
+!/.codex/agents/

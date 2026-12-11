@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>squire</title>
+<meta name="viz:posture" content="local">
+<meta name="viz:listed" content="unlisted">
+<meta name="viz:title" content="squire">
+<meta name="viz:description" content="squire's live cards for one pairing session.">
+<meta name="viz:presence" content="off">
+<meta name="viz:feedback" content="hidden">
+<link rel="stylesheet" href="/_kit/viz-kit.css">
+<!-- Cards can carry markdown (marked) and code blocks (highlight.js); the viz skill's pinned versions. -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked@12/marked.min.js"></script>
+<style>
+  /* One screen, never scrolled or clicked (except the two toggles). Mirrored for a right-hand monitor, so
+     what you glance at sits nearest the middle of your view: left, the live panel (what squire hears,
+     sees and is doing) and the three cards before; right, the newest card, large. */
+  html, body { height: 100%; margin: 0; overflow: hidden; }
+  body { display: grid; grid-template-rows: auto 1fr; gap: 10px; padding: 12px; box-sizing: border-box; }
+  header { display: flex; gap: 12px; align-items: center; }
+  #now { flex: 1; font-size: 18px; padding: 10px 14px; border-radius: 8px; background: var(--panel, #1b2028);
+         border-left: 4px solid var(--accent, #6aa9ff); min-height: 24px; }
+  #now b { color: var(--accent, #6aa9ff); }
+  .toggles { display: flex; gap: 6px; }
+  .toggles button { font-size: 12px; padding: 6px 10px; border-radius: 999px; border: 1px solid var(--line, #3a4350);
+                    background: transparent; color: var(--muted, #9aa3ad); cursor: pointer; }
+  .toggles button[aria-pressed="true"] { color: var(--fg, #e6e9ee); border-color: var(--good, #4caf7a); }
+  .toggles button[aria-pressed="false"] { text-decoration: line-through; }
+  .toggles button[data-act] { color: var(--fg, #e6e9ee); display: inline-flex; flex-direction: column; align-items: center; gap: 2px;
+                              border-radius: 8px; padding: 4px 10px; }
+  .toggles button[data-act]:hover { border-color: var(--accent, #6aa9ff); }
+  .toggles button[data-act]:active { transform: translateY(1px); }
+  .toggles button.sent { border-color: var(--good, #4caf7a); }
+  .toggles kbd { font: 10px ui-monospace, Consolas, monospace; color: var(--muted, #9aa3ad); }
+  .toggles .sep { width: 1px; align-self: stretch; background: var(--line, #3a4350); margin: 0 2px; }
+  #b-pause.on { border-color: #e05252; color: #e05252; }
+  #b-quote.on { border-color: #ff8c42; color: #ff8c42; background: #2a1b10; }
+  .status[data-state="quoting"] .dot { background: #ff8c42; animation: pulse .5s infinite; }
+  .status[data-state="quoting"] { color: #ff8c42; }
+
+  #cards { display: grid; grid-template-columns: .75fr 3fr; grid-template-rows: auto 1fr;
+           gap: 10px; min-height: 0; }
+  #live { grid-column: 1; grid-row: 1; background: #11151b; border: 1px solid var(--line, #3a4350); border-radius: 10px;
+          padding: 10px 12px; font-size: 13px; display: grid; gap: 8px; }
+  #cards article { background: var(--panel, #1b2028); border-radius: 10px; padding: 14px 18px; overflow: hidden;
+                     border-top: 3px solid var(--kind, var(--accent, #6aa9ff)); min-height: 0; position: relative; }
+  /* layout() puts one card in the big slot (the newest, or the one you stepped back to) and every other card,
+     newest first, in #history: a scrolling list under the live panel, so no card is ever out of reach. */
+  #cards article.merged { display: none; }
+  #history { grid-column: 1; grid-row: 2; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;
+             scrollbar-width: thin; padding-right: 2px; }
+  #history:empty::before { content: "earlier cards land here"; color: var(--muted, #9aa3ad); font-size: 12px; }
+  .uncancel { margin-top: 8px; font-size: 12px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--accent, #6aa9ff);
+              background: #1d2a40; color: var(--fg, #e6e9ee); cursor: pointer; }
+  #cards article.big { grid-column: 2; grid-row: 1 / span 2; font-size: 19px; overflow-y: auto; }
+  #cards article.side { flex: none; max-height: 150px; font-size: 12px; opacity: .8; cursor: pointer; }
+  #cards article.side:hover { opacity: 1; }
+  #cards article.side::after { content: ""; position: absolute; inset: auto 0 0 0; height: 30px;
+                     background: linear-gradient(transparent, var(--panel, #1b2028)); }
+  .nav { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted, #9aa3ad); }
+  .nav button { font-size: 12px; padding: 4px 8px; border-radius: 8px; border: 1px solid var(--line, #3a4350); background: transparent;
+                color: var(--fg, #e6e9ee); cursor: pointer; display: inline-flex; flex-direction: column; align-items: center; gap: 2px; }
+  .nav button:disabled { opacity: .35; cursor: default; }
+  .nav kbd { font: 10px ui-monospace, Consolas, monospace; color: var(--muted, #9aa3ad); }
+  #pos { min-width: 44px; text-align: center; color: var(--fg, #e6e9ee); }
+  #nav-state.back { color: #d9a441; }
+  #cards article h2 { margin: 0 0 8px; font-size: 1.25em; }
+  #cards article .kind { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--kind, var(--accent)); }
+  #cards article .at { float: right; font-size: 11px; color: var(--muted, #9aa3ad); }
+  #cards article svg { max-width: 100%; height: auto; }
+  #cards article p, #cards article li { line-height: 1.5; }
+  #cards article p { margin: .5em 0; }
+  #cards article ul, #cards article ol { margin: .4em 0; padding-left: 1.4em; }
+  #cards article li + li { margin-top: .25em; }
+  #cards article h3 { font-size: 1em; margin: .9em 0 .3em; color: var(--kind, var(--accent)); }
+  #cards article :not(pre) > code { font-family: ui-monospace, Consolas, monospace; font-size: .9em; padding: .1em .35em;
+                                     border-radius: 4px; background: #11151b; color: #e5c07b; }
+  #cards article pre { font-size: .82em; overflow: hidden; margin: .6em 0; border-radius: 8px; }
+  #cards article pre code.hljs { padding: 12px 14px; border-radius: 8px; line-height: 1.45; }
+  #cards article pre:not(:has(code.hljs)) { background: #282c34; padding: 12px 14px; }
+  #cards article blockquote { margin: .5em 0; padding: .2em .9em; border-left: 3px solid var(--kind, var(--accent)); color: var(--muted, #9aa3ad); }
+  #cards article table { border-collapse: collapse; font-size: .9em; margin: .5em 0; }
+  #cards article th, #cards article td { border-bottom: 1px solid var(--line, #3a4350); padding: 4px 10px; text-align: left; }
+  #cards article img { max-width: 100%; border-radius: 6px; }
+  article[data-kind="answer"] { --kind: #6aa9ff; }
+  article[data-kind="ahead"] { --kind: #d9a441; }
+  article[data-kind="explain"] { --kind: #b48cff; }
+  article[data-kind="next"] { --kind: #4caf7a; }
+  article[data-kind="working"] { --kind: #9aa3ad; }
+  .empty { color: var(--muted, #9aa3ad); }
+  /* meeting mode: the line you read aloud to the room, then its source and date */
+  #cards article .say { font-size: 1.25em; font-weight: 600; line-height: 1.4; margin: .2em 0 .6em; padding: 8px 12px;
+                        border-left: 4px solid var(--kind, #6aa9ff); background: #161c26; border-radius: 0 6px 6px 0; }
+  #cards article .say cite { display: block; font: 400 12px/1.4 system-ui, sans-serif; color: var(--muted, #9aa3ad); margin-top: 4px; }
+  #heard p small.src { color: #c4ccd8; text-transform: uppercase; letter-spacing: .06em; font-size: 10px; font-weight: 600;
+                       border: 1px solid #3a4350; border-radius: 3px; padding: 0 3px; }
+  #heard p small.src.remote { color: #c9b0ff; border-color: #5b4a8a; }
+  /* a scrolled transcript fades out at the top instead of slicing a line in half */
+  #heard { mask-image: linear-gradient(to bottom, transparent 0, #000 22px); }
+  #t-sound { border-color: #d9a441; color: #d9a441; }
+  #t-sound[hidden] { display: none; }
+
+  .status { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--muted, #9aa3ad); flex: none; }
+  .status[data-state="hearing"] .dot { background: #6aa9ff; animation: pulse 1s infinite; }
+  .status[data-state="thinking"] .dot { background: #d9a441; animation: pulse 1s infinite; }
+  .status[data-state="woke"] .dot { background: #b48cff; animation: pulse .6s infinite; }
+  .status[data-state="off"] .dot { background: #e05252; }
+  .status[data-state="paused"] .dot { background: #e05252; }
+  .status[data-state="paused"] { color: #e05252; }
+  .keys { font-size: 11px; color: var(--muted, #9aa3ad); }
+  .keys kbd { font: inherit; border: 1px solid var(--line, #3a4350); border-radius: 4px; padding: 0 4px; color: var(--fg, #e6e9ee); }
+  @keyframes pulse { 50% { opacity: .3; } }
+  @media (prefers-reduced-motion: reduce) { .dot { animation: none !important; } }
+  .lbl { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted, #9aa3ad); }
+  #heard { max-height: 18vh; overflow-y: auto; scrollbar-width: thin; padding-right: 2px; }
+  #heard p { margin: 0; padding: 2px 4px; color: var(--muted, #9aa3ad); line-height: 1.35; border-radius: 4px; cursor: pointer; }
+  #heard p:hover { background: #1b2230; }
+  #heard p:last-child { color: var(--fg, #e6e9ee); }
+  #heard p.picked { background: #22304a; color: var(--fg, #e6e9ee); box-shadow: inset 3px 0 0 var(--accent, #6aa9ff); }
+  #heard p small { color: #6b7380; margin-right: 4px; }
+  .heard-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 22px; }
+  #ask { font-size: 11px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--accent, #6aa9ff);
+         background: #1d2a40; color: var(--fg, #e6e9ee); cursor: pointer; }
+  #seen img { width: 100%; max-height: 120px; object-fit: cover; object-position: top; border-radius: 6px; display: block; }
+  #doing:not([hidden]) ~ #seen { display: none; } /* the wake shows its own screenshot */
+  #doing { border-left: 3px solid #b48cff; padding: 6px 8px; background: #1b1830; border-radius: 6px; }
+  #doing[hidden] { display: none; }
+  #doing img { width: 100%; max-height: 120px; object-fit: cover; object-position: top; border-radius: 4px; margin-top: 4px; }
+</style>
+</head>
+<body>
+<header>
+  <!-- squire: replace this div's content on every wake. One line: what you're doing, and what's open. -->
+  <div class="toggles">
+    <button data-act="look" data-viz-id="act-look" data-label="Look now">look now<kbd>Ctrl+Alt+L</kbd></button>
+    <button data-act="pause" id="b-pause" data-viz-id="act-pause" data-label="Pause or resume"><span>pause</span><kbd>Ctrl+Alt+P</kbd></button>
+    <button data-act="cancel" data-viz-id="act-cancel" data-label="Cancel what's in flight">cancel<kbd>Ctrl+Alt+X</kbd></button>
+    <button data-act="quote" id="b-quote" data-viz-id="act-quote" data-label="Start or end a quote"><span>quote</span><kbd>Ctrl+Alt+Q</kbd></button>
+    <button data-act="fresh" data-viz-id="act-fresh" data-label="Forget recent speech and topics">fresh start<kbd>Ctrl+Alt+R</kbd></button>
+    <span class="sep"></span>
+    <button id="t-auto" aria-pressed="true" data-viz-id="toggle-auto" data-label="Automatic wakes; off is quote-only" title="Off = quote-only: only your quotes, keys, buttons and picked lines wake squire">auto</button>
+    <button id="t-hotkey" aria-pressed="true" data-viz-id="toggle-hotkey" data-label="Keys">keys</button>
+    <button id="t-sound" hidden data-viz-id="sound" data-label="Allow the sound a meeting card makes" title="Browsers play no sound until you click the page once">🔔 click to allow sound</button>
+  </div>
+  <div class="nav" data-viz-id="card-nav" data-label="Step through earlier cards">
+    <button id="older">◀ older<kbd>Ctrl+Alt+[</kbd></button>
+    <span id="pos">1 / 1</span>
+    <button id="newer">newer ▶<kbd>Ctrl+Alt+]</kbd></button>
+    <button id="latest">newest ⏭</button>
+    <span id="nav-state">following newest</span>
+  </div>
+  <div id="now"><b>Right now:</b> <span class="empty">listening…</span></div>
+</header>
+<main id="cards">
+  <!-- Live panel: filled from .viz-data/live.json, which squire's sensor rewrites. Claude never edits it. -->
+  <section id="live" data-viz-id="live" data-label="What squire hears, sees and is doing">
+    <div class="status" id="status" data-state="off"><span class="dot"></span><span id="status-text">sensor not running</span></div>
+    <div id="doing" hidden data-viz-id="doing" data-label="The wake Claude is working on"></div>
+    <div>
+      <div class="heard-head"><span class="lbl">Heard · click lines to pick them</span>
+        <button id="ask" hidden data-viz-id="ask" data-label="Ask about the picked lines">help with these</button></div>
+      <div id="heard" data-viz-id="transcript" data-label="Everything squire heard, one sentence per line"><p class="empty">nothing yet</p></div>
+    </div>
+    <div id="seen"><div class="lbl">Seeing <span id="seen-at"></span></div></div>
+  </section>
+  <div id="history" data-viz-id="history" data-label="Every earlier card, newest first; click one to open it"></div>
+  <!-- Cards are not written here: each is a file in .viz-data/cards/ (see the squire skill), loaded by the script below. -->
+  <article id="placeholder" class="big" data-t="0" data-kind="next"><span class="kind">squire</span><h2>Listening</h2><p>The panel on the left shows what I hear and see. When something wakes me, it says so there, I post what I'm about to do, and the result lands here.</p></article>
+</main>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const KEY = "squire-toggles";
+  const toggles = JSON.parse(localStorage.getItem(KEY) || '{"auto":true,"hotkey":true}');
+  const paintToggles = () => {
+    for (const k of ["auto", "hotkey"]) $("t-" + k).setAttribute("aria-pressed", String(toggles[k]));
+  };
+  // The toggles are the only thing on the page you'd click. Each click logs both states through
+  // the viz feedback widget, which squire's sensor reads (sensor.py toggles_loop).
+  for (const k of ["auto", "hotkey"]) {
+    $("t-" + k).addEventListener("click", () => {
+      toggles[k] = !toggles[k];
+      localStorage.setItem(KEY, JSON.stringify(toggles));
+      paintToggles();
+      window.vizFeedback?.log({ type: "squire-toggle", ...toggles });
+    });
+  }
+  paintToggles();
+  for (const b of document.querySelectorAll("[data-act]")) {
+    b.addEventListener("click", () => {
+      window.vizFeedback?.log({ type: "squire-action", action: b.dataset.act });
+      b.classList.add("sent");
+      setTimeout(() => b.classList.remove("sent"), 600);
+    });
+  }
+
+  const stateOf = (s) =>
+    /^hearing|^transcrib/.test(s) ? "hearing" : /Haiku/.test(s) && /…$/.test(s) ? "thinking" : /^woke/.test(s) ? "woke" : "idle";
+  // Cards are files in .viz-data/cards/, one writer each: <seq>-ack.html (the orchestrator's "on it"),
+  // <seq>.html (the worker's answer, which retires the ack). The most recently written card goes on top,
+  // which is the big slot. A card's <script>s run when it lands.
+  const seen = {};
+  // Meeting mode: a soft two-note chime when a worker's answer first lands, so you look without watching the page.
+  // Browsers keep audio suspended until a click, hence the header button.
+  let meeting = false, booted = false, actx = null;
+  const seen0 = {};
+  function chime() {
+    if (!actx || actx.state !== "running") return;
+    for (const [i, f] of [[0, 660], [1, 880]]) {
+      const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime + i * 0.14;
+      o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.12, t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.45);
+      o.connect(g).connect(actx.destination);
+      o.start(t);
+      o.stop(t + 0.5);
+    }
+  }
+  const paintSound = () => ($("t-sound").hidden = !meeting || actx?.state === "running");
+  document.addEventListener("pointerdown", () => {
+    if (!meeting) return;
+    actx ??= new AudioContext();
+    actx.resume().then(paintSound);
+  });
+  async function syncCards(cards = {}) {
+    const changed = Object.entries(cards).filter(([n, t]) => seen[n] !== t).sort((a, b) => a[1] - b[1]);
+    for (const [name, t] of changed) {
+      let html;
+      try {
+        html = await (await fetch(`.viz-data/cards/${name}?t=${t}`, { cache: "no-store" })).text();
+      } catch {
+        continue;
+      }
+      seen[name] = t;
+      const tpl = document.createElement("template");
+      tpl.innerHTML = html.trim();
+      const card = tpl.content.querySelector("article") || Object.assign(document.createElement("article"), { innerHTML: html });
+      card.dataset.card = name;
+      card.dataset.t = t; // when its file was last written: the history's order
+      if (card.dataset.cancelled) { // a cancelled card can be brought back
+        const b = Object.assign(document.createElement("button"), { className: "uncancel", textContent: "un-cancel: carry on with this" });
+        b.addEventListener("click", (e) => {
+          e.stopPropagation();
+          window.vizFeedback?.log({ type: "squire-action", action: "uncancel", seq: +card.dataset.cancelled });
+          b.textContent = "asked to carry on…";
+          b.disabled = true;
+        });
+        card.append(b);
+      }
+      // A card body can be markdown in <script type="text/markdown">: rendered here, then every code block highlighted.
+      for (const md of card.querySelectorAll('script[type="text/markdown"]')) {
+        const div = document.createElement("div");
+        div.innerHTML = window.marked ? marked.parse(md.textContent.trim()) : `<pre>${esc(md.textContent)}</pre>`;
+        md.replaceWith(div);
+      }
+      if (window.hljs) for (const code of card.querySelectorAll("pre code")) hljs.highlightElement(code);
+      for (const old of card.querySelectorAll('script:not([type]), script[type="module"], script[type="text/javascript"]')) {
+        const s = document.createElement("script");
+        if (old.type) s.type = old.type;
+        s.textContent = old.textContent;
+        old.replaceWith(s);
+      }
+      if (meeting && booted && !(name in seen0) && !name.endsWith("-ack.html")) chime();
+      seen0[name] = true;
+      document.querySelector(`#cards article[data-card="${name}"]`)?.remove();
+      $("history").prepend(card); // layout() moves it to its place
+      if (!name.endsWith("-ack.html")) {
+        const ack = name.replace(".html", "-ack.html");
+        document.querySelector(`#cards article[data-card="${ack}"]`)?.remove();
+        if (shown === ack) shown = name; // you were reading the ack: keep reading its answer
+      }
+    }
+    for (const el of document.querySelectorAll("#cards article[data-card]")) if (!(el.dataset.card in cards)) el.remove();
+    // an ack merged into another card's topic ("added to #8") retires once that card is rewritten after it
+    for (const el of document.querySelectorAll("#cards article[data-into]")) {
+      const into = cards[`${el.dataset.into}.html`];
+      el.classList.toggle("merged", !!into && into > cards[el.dataset.card]);
+    }
+    if (Object.keys(cards).length) $("placeholder")?.remove();
+    if (changed.length) layout();
+  }
+
+  // Card history. shown = the card you stepped back to, or null to follow the newest. A new card never
+  // moves you off an older one; stepping forward to the newest starts following again.
+  let shown = null;
+  const cardList = () => [...document.querySelectorAll("#cards article:not(.merged)")]
+    .sort((a, b) => (+b.dataset.t || 0) - (+a.dataset.t || 0)); // newest first
+  function layout() {
+    const all = cardList();
+    let big = shown && all.find((a) => a.dataset.card === shown);
+    if (!big) (shown = null), (big = all[0]);
+    for (const a of all) a.classList.remove("big", "side");
+    if (!big) return;
+    big.classList.add("big");
+    $("cards").append(big);
+    for (const a of all) if (a !== big) a.classList.add("side"), $("history").append(a);
+    const i = all.indexOf(big);
+    $("pos").textContent = `${all.length - i} / ${all.length}`;
+    $("older").disabled = i >= all.length - 1;
+    $("newer").disabled = $("latest").disabled = !shown;
+    $("nav-state").textContent = shown ? "viewing an older card" : "following newest";
+    $("nav-state").classList.toggle("back", !!shown);
+  }
+  function step(d) { // +1 older, -1 newer, 0 newest
+    const all = cardList();
+    const cur = shown ? all.findIndex((a) => a.dataset.card === shown) : 0;
+    const j = d === 0 ? 0 : Math.min(all.length - 1, Math.max(0, cur + d));
+    shown = j === 0 ? null : all[j].dataset.card || null;
+    layout();
+  }
+  $("older").addEventListener("click", () => step(1));
+  $("newer").addEventListener("click", () => step(-1));
+  $("latest").addEventListener("click", () => step(0));
+  $("cards").addEventListener("click", (e) => {
+    const a = e.target.closest("#history article");
+    if (!a) return;
+    shown = a === cardList()[0] ? null : a.dataset.card || null;
+    layout();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "[" || e.key === "ArrowLeft") step(1);
+    else if (e.key === "]" || e.key === "ArrowRight") step(-1);
+    else if (e.key === "End") step(0);
+  });
+  let navSeen = null; // the sensor's global keys arrive as live.nav = {n, d}
+  // The transcript, one sentence per line (Parakeet punctuates, so a long breathless utterance still splits).
+  // Click lines to pick them; "help with these" sends them as a wake, the backup for anything triage missed.
+  let heardCount = -1;
+  const picked = new Set();
+  async function loadTranscript() {
+    let lines;
+    try {
+      lines = (await (await fetch(".viz-data/transcript.jsonl", { cache: "no-store" })).text()).trim().split("\n").filter(Boolean).map((l) => JSON.parse(l));
+    } catch {
+      return;
+    }
+    const box = $("heard");
+    const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 30;
+    box.innerHTML = lines.flatMap((l) => l.text.split(/(?<=[.?!])\s+(?=\S)/).map((s, i) => {
+      const key = `${l.t}:${i}`;
+      const src = !i && l.src ? `<small class="src ${esc(l.src)}">${esc(l.src)}</small> ` : "";
+      return `<p data-key="${key}" class="${picked.has(key) ? "picked" : ""}">${i ? "" : `<small>${esc(l.at)}</small>`}${src}${esc(s)}</p>`;
+    })).join("") || '<p class="empty">nothing yet</p>';
+    if (atBottom) box.scrollTop = box.scrollHeight;
+  }
+  const paintAsk = () => {
+    $("ask").hidden = !picked.size;
+    $("ask").textContent = `help with these (${picked.size})`;
+  };
+  $("heard").addEventListener("click", (e) => {
+    const p = e.target.closest("p[data-key]");
+    if (!p) return;
+    picked.has(p.dataset.key) ? picked.delete(p.dataset.key) : picked.add(p.dataset.key);
+    p.classList.toggle("picked");
+    paintAsk();
+  });
+  $("ask").addEventListener("click", () => {
+    const text = [...$("heard").querySelectorAll("p.picked")].map((p) => p.textContent.replace(/^\d\d:\d\d:\d\d/, "").trim()).join(" ");
+    window.vizFeedback?.log({ type: "squire-action", action: "ask", text });
+    picked.clear();
+    $("heard").querySelectorAll("p.picked").forEach((p) => p.classList.remove("picked"));
+    paintAsk();
+  });
+  const has = (seq) => document.querySelector(`#cards article[data-seq="${seq}"]`);
+  let lastFrame = "";
+  async function poll() {
+    let live;
+    try {
+      const r = await fetch(".viz-data/live.json", { cache: "no-store" });
+      if (!r.ok) throw new Error(r.status);
+      live = await r.json();
+    } catch {
+      $("status").dataset.state = "off";
+      $("status-text").textContent = "sensor not running";
+      return;
+    }
+    meeting = !!live.meeting;
+    paintSound();
+    await syncCards(live.cards);
+    booted = true; // cards already there when the page loads don't chime
+    if (live.nav && navSeen !== null && live.nav.n !== navSeen) step(live.nav.d);
+    navSeen = live.nav ? live.nav.n : 0;
+    const w = live.wake;
+    const cancelled = live.cancelled || 0;
+    const pending = w && w.seq !== cancelled && !has(w.seq);
+    // in flight: an ack still waiting for its worker's answer
+    const inflight = [...document.querySelectorAll('#cards article[data-card$="-ack.html"][data-kind="working"]')]
+      .filter((a) => +a.dataset.seq !== cancelled);
+    let status = live.status || "listening";
+    if (live.auto === false && /^listening/.test(status)) status = "quote-only: nothing happens until you quote (Ctrl+Alt+Q or a side button)";
+    const sensorBusy = live.quoting || /^hearing|^transcrib|^recording your quote|^quote:|Haiku.*…$/.test(status);
+    if (!sensorBusy && !live.paused) {
+      if (w && w.seq === cancelled) status = `cancelled #${cancelled}`;
+      else if (inflight.length) status = `working on ${inflight.length === 1 ? "1 thing" : inflight.length + " things"}`;
+      else if (/^woke/.test(status)) status = "listening";
+    }
+    $("b-pause").classList.toggle("on", !!live.paused);
+    $("b-quote").classList.toggle("on", !!live.quoting);
+    $("b-quote").querySelector("span").textContent = live.quoting ? "end quote" : "quote";
+    $("b-pause").querySelector("span").textContent = live.paused ? "resume" : "pause";
+    if (live.paused) status = "paused: not listening or watching (Ctrl+Alt+P resumes)";
+    $("status").dataset.state = live.quoting ? "quoting" : live.paused ? "paused" : pending || inflight.length ? "woke" : stateOf(status);
+    $("status-text").textContent = pending ? `woke Claude (#${w.seq}): picking it up…` : status;
+    const rows = inflight.map((a) => `<div>#${esc(a.dataset.seq)} ${esc(a.querySelector("h2")?.textContent || "")}</div>`).join("");
+    $("doing").hidden = !pending && !rows;
+    $("doing").innerHTML = (pending
+      ? `<div class="lbl">Wake #${w.seq} · ${esc(w.at)}</div><b>${esc(w.why)}</b>` +
+        (w.detail ? `<div>“${esc(w.detail.slice(-160))}”</div>` : "") +
+        `<img src=".viz-data/wake-${w.seq}.jpg" alt="what the screen showed at the wake" onerror="this.remove()">`
+      : "") + (rows ? `<div class="lbl" style="margin-top:4px">In flight</div>${rows}` : "");
+    if ((live.heard_count || 0) !== heardCount) await loadTranscript((heardCount = live.heard_count || 0));
+    if (live.frame_at && live.frame_at !== lastFrame) {
+      lastFrame = live.frame_at;
+      $("seen-at").textContent = "· " + live.frame_at;
+      let img = $("seen").querySelector("img");
+      if (!img) $("seen").append((img = Object.assign(document.createElement("img"), { alt: "the screen squire last saw" })));
+      img.src = ".viz-data/live.jpg?t=" + encodeURIComponent(live.frame_at);
+    }
+    if (typeof live.auto === "boolean" && (live.auto !== toggles.auto || live.hotkey !== toggles.hotkey)) {
+      Object.assign(toggles, { auto: live.auto, hotkey: live.hotkey });
+      paintToggles();
+    }
+  }
+  poll();
+  setInterval(poll, 1000);
+</script>
+</body>
+</html>

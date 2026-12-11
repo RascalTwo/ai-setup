@@ -1,0 +1,8 @@
+# Split: one handoff per parallel work stream
+
+`split`: the remaining work fans out into parallel fresh sessions. Any words after `split` narrow which work to split. The default handoff in `SKILL.md` stays the plain one-session path.
+
+1. **Partition.** List every remaining next step with the files, repos and skills it touches and what it depends on. Two steps share a stream when they touch the same file or one needs the other's output; only steps with no shared file and no dependency become separate streams. Done when every step sits in exactly one stream, each with a one-line reason.
+2. **Confirm.** Show the user each stream: name, steps, why grouped, and a recommended model (Opus for most work, including ambiguous design and anything that can lose data; Sonnet or Haiku only for mechanical, well-specified work). Wait for them to merge, split or approve. A single stream means a plain handoff: write that instead and stop.
+3. **Write.** One shared document, `handoff-<slug>-shared.md`, holds `template.md` sections 1, 2, 5, 6, 7 and 9 once. One document per stream, `handoff-<slug>-<stream>.md`, holds sections 3, 4 and 8 for its slice plus "suggested skills", and opens by naming the shared document as the first read. Every document carries the lineage line. Save all of them to `~/.agents/state/handoffs/`. Done when every section lives in exactly one file, every stream document names the shared one, and every document opens with the lineage line.
+4. **Reply** with one row per stream: name, document path, model, and the launch line `claude --model <model> "read <stream doc> and continue"`.

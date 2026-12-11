@@ -1,0 +1,7 @@
+# Updating an existing PR
+
+An existing PR, after new commits. Steps 2 to 8 of `SKILL.md` do not apply; `$R2PR` and the state dir are as defined there.
+
+Refresh the hunk review (`review.ts refresh`). If the patch is unchanged (a rebase: compare `git diff <old-range>` with `git diff <new-range>`), stop there: the body names no commit, so nothing a reader sees changes. Otherwise extend `order.json`'s tour to the new hunks, redraw the hero if the idea changed (then re-run `hero.ts` and upload the new GIF), regenerate the `r2-pr:hero`, `r2-pr:look` and `r2-pr:demo` sections in `pr.md` (look: the new `lookHere` when the body carries its lines; demo: step 6's `demo.ts` again, then upload its pictures), finalize, and `node "$R2PR/scripts/body.ts" sync final.md <owner/repo> <number>`, which replaces only r2-pr's marked sections. A PR body still carrying an `r2-pr:walkthrough` section from before keeps it until the user asks to drop it. A PR opened before the `r2-pr:hero`, `r2-pr:look` or `r2-pr:demo` section existed gets it added by hand once (hero: right under Why; look: under the hero; demo: after the hero, with its section link), with a yes from the user. A PR that has a demo section while `demo.ts` now finds no demo keeps it, and the user hears of it. Written sections belong to people once posted: when one is stale, say so and propose the edit; apply it only on a yes.
+
+*Done when* every marked section reflects the new head, and every stale written section is raised with the user.

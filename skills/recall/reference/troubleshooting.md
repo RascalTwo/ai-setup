@@ -1,0 +1,3 @@
+# Under the hood: a chat is missing from results
+
+The database is a cache, rebuilt by re-putting documents: one part per machine in `~/.cache/recall/`, `recall-<machine>.sqlite`. This machine's part holds only what it owns; the other's is a read-only copy, refreshed by `recall.py pull` (run by the sessions job). Callers keep their stores level (`steno embed`, `sessions.py sync`), so a missing chat is fixed by syncing on the machine that holds it, never by editing a part: `uv run --quiet --script ~/retinue/members/recall/sessions.py sync`. With the other machine asleep, search covers it up to its last copy.

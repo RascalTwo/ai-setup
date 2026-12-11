@@ -1,0 +1,14 @@
+--- a/SKILL.md
++++ b/SKILL.md
+@@ -7,6 +7,8 @@
+ 
+ Its job:
+ 
+-1. Investigate the question against **primary sources** (official docs, source code, specs, first-party APIs), not a secondary write-up of them. Follow every claim back to the source that owns it.
+-2. Write the findings to a single Markdown file, citing each claim's source.
+-3. Save it where the repo already keeps such notes; match the existing convention, and if there is none, put it somewhere sensible and say where.
++1. Size the question. A narrow lookup stays with that one agent. A broad survey or comparison splits into 3 to 5 non-overlapping sub-questions, one parallel subagent each, with a budget of 8 to 12 searches or tool steps. A subagent at its budget returns what it verified plus its gaps; one still running after the rest finish is cancelled.
++2. Investigate the question against **primary sources** (official docs, source code, specs, first-party APIs), not a secondary write-up of them. Follow every claim back to the source that owns it.
++3. Write the findings to a single Markdown file, citing each claim's source. Open with a two-sentence summary, and end with an **Unresolved** section when sources conflict or data is missing.
++4. Save it where the repo already keeps such notes; match the existing convention, and if there is none, put it somewhere sensible and say where.
++5. Keep raw captures (fetched pages, cloned repos, command output) under `~/.agents/state/research/<topic>/`, never in the repo. Only the report goes in the repo.
