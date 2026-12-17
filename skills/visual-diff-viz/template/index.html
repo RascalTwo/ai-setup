@@ -1,0 +1,1163 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Visual diff</title>
+    <!-- Never edit a copy of this page by hand: visual-diff-viz rewrites data.js and img/ on every run. -->
+    <meta name="viz:posture" content="local" />
+    <meta name="viz:listed" content="unlisted" />
+    <meta name="viz:title" content="Visual diff (visual-diff-viz)" />
+    <meta
+      name="viz:description"
+      content="One web page from several sources (live, PR preview, mockup, local), compared section by section."
+    />
+    <meta
+      name="viz:tests"
+      content="smoke: renders captured screenshots from data.js; its inputs are the pickers and the section rail"
+    />
+    <link rel="stylesheet" href="/_kit/viz-kit.css" />
+    <style>
+      :root {
+        /* A step lighter than the kit's #8b949e: the viewer's grey is mostly small type. */
+        --muted: #a5aeb8;
+      }
+      body {
+        height: auto;
+        min-height: 100vh;
+      }
+      .top {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 16px;
+        align-items: center;
+        padding: 12px 18px;
+        border-bottom: 1px solid var(--border);
+        position: sticky;
+        top: 0;
+        background: var(--bg);
+        z-index: 3;
+      }
+      /* The title gives way to the tools (cut with an ellipsis, whole in its tooltip) before the header wraps to two rows. */
+      .top h1 {
+        font-size: 18px;
+        margin: 0;
+        flex: 1 1 0;
+        min-width: 100px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      /* Mode, viewport and setup sit together at the right end of the header. */
+      .tools {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        margin-left: auto;
+      }
+      .group {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        flex-wrap: wrap;
+        font-size: 13px;
+      }
+      .group > span {
+        color: var(--muted);
+        margin-right: 2px;
+      }
+      .group button {
+        font: inherit;
+        font-size: 13px;
+        padding: 6px 12px;
+        border-radius: 6px;
+        border: 1px solid var(--border);
+        background: var(--panel);
+        color: var(--text);
+        cursor: pointer;
+      }
+      .seg {
+        gap: 0;
+      }
+      .seg button {
+        border-radius: 0;
+        margin-left: -1px;
+      }
+      .seg button:first-of-type {
+        border-radius: 6px 0 0 6px;
+      }
+      .seg button:last-of-type {
+        border-radius: 0 6px 6px 0;
+      }
+      .icons button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 36px;
+        height: 32px;
+        padding: 0 8px;
+        font-size: 17px;
+        line-height: 1;
+      }
+      .pickbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 22px;
+        align-items: center;
+        padding: 14px 18px 0;
+      }
+      .pickbar[hidden] {
+        display: none;
+      }
+      .group .ord {
+        display: inline-grid;
+        place-items: center;
+        min-width: 18px;
+        height: 18px;
+        margin-right: 6px;
+        border-radius: 99px;
+        background: var(--sc, var(--accent));
+        color: #111;
+        font-size: 11px;
+      }
+      .group button[draggable="true"] {
+        cursor: grab;
+      }
+      .group button.dragging {
+        opacity: 0.4;
+      }
+      .group button.over {
+        outline: 2px dashed var(--sc, var(--accent));
+        outline-offset: 2px;
+      }
+      /* A source with no capture at the chosen width: still pickable (to see why), but dimmed. */
+      .group button[data-off="true"] {
+        opacity: 0.5;
+        border-style: dashed;
+      }
+      .group button:hover {
+        background: var(--panel-2);
+      }
+      .group button[aria-pressed="true"] {
+        border-color: var(--sc, var(--accent));
+        background: var(--panel-2);
+        box-shadow: inset 0 -3px 0 var(--sc, var(--accent));
+      }
+      .main {
+        display: grid;
+        grid-template-columns: 300px 1fr;
+        gap: 0;
+      }
+      .side {
+        border-right: 1px solid var(--border);
+        position: sticky;
+        top: var(--toph, 92px);
+        align-self: start;
+        max-height: calc(100vh - var(--toph, 92px));
+        overflow: auto;
+      }
+      .rail {
+        padding: 10px 0;
+      }
+      /* A left-bar section folds to its heading. */
+      [data-fold] {
+        cursor: pointer;
+        user-select: none;
+      }
+      [data-fold]::before {
+        content: "▾ ";
+      }
+      .shut [data-fold]::before {
+        content: "▸ ";
+      }
+      [data-fold]:hover {
+        color: var(--text);
+      }
+      .rail.shut > :not(h2),
+      .commits.shut .clist,
+      .commits.shut .conly {
+        display: none;
+      }
+      .rail h2 {
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--muted);
+        margin: 4px 16px 8px;
+      }
+      .row {
+        display: grid;
+        grid-template-columns: 18px 1fr auto 52px;
+        align-items: center;
+        gap: 2px 8px;
+        padding: 7px 16px 7px 12px;
+        cursor: pointer;
+        font-size: 13px;
+      }
+      /* A part the picked commit changed. */
+      .row.changed {
+        box-shadow: inset 3px 0 0 var(--accent);
+      }
+      .row.changed .lab {
+        font-weight: 600;
+      }
+      .row:hover {
+        background: var(--panel);
+      }
+      .row input {
+        margin: 0;
+        accent-color: var(--accent);
+        cursor: pointer;
+      }
+      .row.whole {
+        background: var(--panel);
+        font-weight: 600;
+        font-size: 14px;
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 10px;
+        margin-bottom: 4px;
+      }
+      .row .sub {
+        grid-column: 2 / -1;
+        font-weight: 400;
+        font-size: 13px;
+        color: var(--text);
+        opacity: 0.8;
+      }
+      /* Unticked: still readable, but the bar goes grey so only ticked sections read as in play. */
+      .kids .row:has(input:not(:checked)) .bar i {
+        background: var(--faint) !important;
+      }
+      .kids .row:has(input:not(:checked)) .pct {
+        color: var(--faint);
+      }
+      .flipnow {
+        font-size: 15px;
+        margin: 6px 0 8px;
+      }
+      .flipnow b {
+        background: var(--sc);
+        color: #0d1117;
+        font-size: 14px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        padding: 3px 10px;
+        border-radius: 4px;
+        margin: 0 4px;
+      }
+      .flipnow .hint {
+        font-size: 13px;
+      }
+      .setup ::placeholder {
+        color: var(--text);
+        opacity: 0.7;
+      }
+      .setup td .sw[style*="transparent"] {
+        border: 1px dashed var(--text);
+        box-sizing: border-box;
+      }
+      .kids {
+        margin-left: 34px;
+        border-left: 2px solid var(--faint);
+      }
+      .row .solo {
+        font: inherit;
+        font-size: 11px;
+        padding: 1px 7px;
+        border-radius: 4px;
+        border: 1px solid var(--border);
+        background: var(--panel-2);
+        color: var(--text);
+        cursor: pointer;
+        opacity: 0;
+      }
+      .row:hover .solo,
+      .row .solo:focus-visible {
+        opacity: 1;
+      }
+      .row .lab {
+        overflow-wrap: anywhere;
+      }
+      .row .pct {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+        color: var(--text);
+      }
+      .row .bar {
+        grid-column: 2 / -1;
+        height: 6px;
+        border-radius: 3px;
+        background: var(--border);
+        position: relative;
+        overflow: hidden;
+      }
+      .row .bar i {
+        position: absolute;
+        inset: 0 auto 0 0;
+        border-radius: 3px;
+      }
+      .row .only {
+        grid-column: 2 / -1;
+        font-size: 12.5px;
+        color: var(--warn);
+      }
+      .row .note {
+        grid-column: 2 / -1;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .work {
+        min-width: 0;
+      }
+      .stage {
+        padding: 12px 18px 60px;
+        min-width: 0;
+      }
+      .caps {
+        display: grid;
+        gap: 10px;
+        margin-bottom: 8px;
+        font-size: 13px;
+      }
+      .cap {
+        overflow-wrap: anywhere;
+      }
+      .cap b {
+        color: var(--sc);
+      }
+      .cap a {
+        color: var(--muted);
+      }
+      .grid {
+        display: grid;
+        gap: 10px;
+        align-items: start;
+      }
+      /* A screenshot at its own size in CSS px, scaled down only when it doesn't fit; a crop is magnified, since zooming asks for it. */
+      canvas {
+        max-width: 100%;
+        height: auto;
+        display: block;
+        border-radius: 4px;
+        border: 1px solid var(--border);
+        background: #fff;
+      }
+      .stage.zoomed canvas {
+        width: 100%;
+      }
+      /* Swipe and flip hug the picture, so the divider's % and the flip border match it. */
+      .swipeframe,
+      .swipe,
+      .flip {
+        width: fit-content;
+        max-width: 100%;
+      }
+      .stage.zoomed .swipeframe,
+      .stage.zoomed .swipe,
+      .stage.zoomed .flip {
+        width: auto;
+      }
+      .scale {
+        display: block;
+        font: 12px var(--mono);
+        color: var(--muted);
+        margin: 0 0 4px;
+      }
+      .swipeframe {
+        position: relative;
+        cursor: ew-resize;
+        user-select: none;
+        touch-action: none;
+      }
+      .swipe {
+        position: relative;
+      }
+      .swipe .over {
+        position: absolute;
+        inset: 0 auto 0 0;
+        overflow: hidden;
+      }
+      .swipe .over canvas {
+        width: var(--full);
+        max-width: none;
+      }
+      .swipeframe > .bar {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: 3px;
+        margin-left: -1px;
+        background: #fff;
+        box-shadow: 0 0 0 1px #0008;
+        z-index: 2;
+        pointer-events: none;
+      }
+      .track {
+        width: 0; /* as wide as the picture, never wider: its labels clip instead of widening the frame */
+        min-width: 100%;
+        position: sticky;
+        top: var(--toph, 0);
+        z-index: 2;
+        display: flex;
+        height: 30px;
+        margin-bottom: 6px;
+        border-radius: 6px 6px 0 0;
+        overflow: hidden;
+      }
+      .seg {
+        display: flex;
+        align-items: center;
+        overflow: hidden;
+        white-space: nowrap;
+        font: 700 12px var(--sans);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: #0d1117;
+        background: var(--sc);
+      }
+      .seg span {
+        padding: 0 10px;
+      }
+      .seg.left {
+        flex: none;
+      }
+      .seg.right {
+        flex: 1;
+        justify-content: flex-end;
+      }
+      .seg.full {
+        flex: 1;
+        justify-content: center;
+      }
+      .flip {
+        box-sizing: border-box;
+        cursor: pointer;
+        border: 6px solid var(--sc);
+        border-radius: 6px;
+      }
+      .flip canvas {
+        border: 0;
+        border-radius: 0;
+      }
+      .hint {
+        color: var(--muted);
+        font-size: 13px;
+        margin: 6px 0;
+      }
+      .legend {
+        display: flex;
+        gap: 16px;
+        font-size: 12px;
+        color: var(--muted);
+        margin: 8px 0;
+        flex-wrap: wrap;
+      }
+      .legend i {
+        display: inline-block;
+        width: 11px;
+        height: 11px;
+        border-radius: 2px;
+        vertical-align: -1px;
+        margin-right: 5px;
+      }
+      .flip .track {
+        border-radius: 0;
+      }
+      .setup {
+        max-width: 1400px;
+      }
+      .setup td:nth-child(2) {
+        width: 42%;
+      }
+      .setup h2 {
+        margin: 0 0 4px;
+        font-size: 18px;
+      }
+      .setup table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 13px;
+        margin: 12px 0 18px;
+      }
+      .setup th,
+      .setup td {
+        text-align: left;
+        vertical-align: top;
+        padding: 8px 10px;
+        border-bottom: 1px solid var(--border);
+      }
+      .setup th {
+        color: var(--muted);
+        font-weight: 600;
+      }
+      .setup td b {
+        color: var(--sc);
+        white-space: nowrap;
+      }
+      .setup .sw {
+        display: inline-block;
+        width: 11px;
+        height: 11px;
+        border-radius: 2px;
+        background: var(--sc);
+        margin-right: 6px;
+        vertical-align: -1px;
+      }
+      .setup .from {
+        overflow-wrap: anywhere;
+        font-family: var(--mono);
+        font-size: 12px;
+      }
+      .setup .at {
+        white-space: nowrap;
+      }
+      .setup dl {
+        display: grid;
+        grid-template-columns: max-content 1fr;
+        gap: 6px 16px;
+        font-size: 13px;
+        margin: 0 0 16px;
+      }
+      .setup dt {
+        color: var(--muted);
+      }
+      .setup dd {
+        margin: 0;
+      }
+      .setup pre {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 10px 12px;
+        font-size: 12px;
+        overflow: auto;
+      }
+      .status {
+        font-size: 13px;
+        color: var(--muted);
+        max-width: 520px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .status.bad {
+        color: var(--danger);
+        white-space: normal;
+      }
+      .setup input,
+      .setup select,
+      .setup textarea {
+        font: inherit;
+        font-size: 13px;
+        background: var(--panel);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 5px;
+        padding: 5px 8px;
+      }
+      .setup input.from,
+      .setup dd input:not([type="checkbox"]),
+      .setup textarea {
+        width: 100%;
+        box-sizing: border-box;
+      }
+      .setup td input[data-f="name"] {
+        width: 190px;
+      }
+      .setup dd label {
+        margin-right: 14px;
+      }
+      .setup td .sw {
+        margin-right: 6px;
+      }
+      .setup button {
+        font: inherit;
+        font-size: 13px;
+        padding: 5px 12px;
+        border-radius: 6px;
+        border: 1px solid var(--border);
+        background: var(--panel);
+        color: var(--text);
+        cursor: pointer;
+      }
+      /* Setup's editor: sections, the region tree, the picker. */
+      /* Commit mode: the list of commits above the parts, the bar over the pictures, the filmstrip. */
+      .commits {
+        padding: 10px 0 4px;
+        border-bottom: 1px solid var(--border);
+      }
+      .commits .chead {
+        display: flex;
+        gap: 6px 10px;
+        align-items: center;
+        margin: 0 16px 6px;
+        font-size: 12px;
+      }
+      .commits h2 {
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--muted);
+        margin: 0;
+      }
+      .commits .conly {
+        margin-left: auto;
+        display: inline-flex;
+        gap: 4px;
+        align-items: center;
+        color: var(--muted);
+        cursor: pointer;
+      }
+      .commits select {
+        font: inherit;
+        font-size: 12px;
+        max-width: 150px;
+        background: var(--panel);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 5px;
+        padding: 2px 4px;
+      }
+      .clist {
+        max-height: 38vh;
+        overflow: auto;
+      }
+      .crow {
+        display: grid;
+        grid-template-columns: 34px 1fr auto;
+        gap: 0 8px;
+        padding: 6px 16px 6px 12px;
+        cursor: pointer;
+        font-size: 13px;
+        border-left: 3px solid transparent;
+      }
+      .crow:hover {
+        background: var(--panel);
+      }
+      .crow.on {
+        background: var(--panel);
+        border-left-color: var(--accent);
+      }
+      .crow .cn {
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+      }
+      .crow .cs {
+        grid-column: 2 / -1;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .crow .cs:empty {
+        display: none; /* no visible change: no second line */
+      }
+      .crow a.code {
+        font-size: 12px;
+      }
+      .crow.quiet .cm {
+        color: var(--muted);
+      }
+      .nocap pre {
+        text-align: left;
+        display: inline-block;
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 8px 12px;
+        font-size: 12px;
+      }
+      .commitbar .evidence {
+        flex-basis: 100%;
+      }
+      .commitbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 12px;
+        align-items: baseline;
+        font-size: 13px;
+        margin: 0 0 10px;
+        padding: 6px 10px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        background: var(--panel);
+      }
+      .commitbar .nochange {
+        color: var(--warn);
+      }
+      .commitbar .moved {
+        flex-basis: 100%;
+        color: var(--accent);
+      }
+      .commitbar button {
+        font: inherit;
+        font-size: 12px;
+        background: var(--bg);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 5px;
+        padding: 1px 8px;
+        cursor: pointer;
+      }
+      .commitbar button:hover {
+        border-color: var(--accent);
+      }
+      .alsopage {
+        margin-top: 28px;
+        padding-top: 14px;
+        border-top: 2px dashed var(--border);
+      }
+      .crow .cpg {
+        font-style: normal;
+        font-size: 11px;
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        padding: 0 5px;
+        margin-right: 2px;
+      }
+      /* History and Export popovers. */
+      .pop {
+        position: fixed;
+        z-index: 30;
+        width: min(540px, calc(100vw - 16px));
+        max-height: 72vh;
+        overflow: auto;
+        box-sizing: border-box;
+        padding: 12px 14px;
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+        font-size: 13px;
+      }
+      .pop h3 {
+        margin: 0 0 6px;
+        font-size: 15px;
+      }
+      .pop h4 {
+        margin: 12px 0 4px;
+        color: var(--sc, var(--text));
+        font-size: 13px;
+      }
+      .pop fieldset {
+        margin: 8px 0;
+        padding: 6px 10px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 16px;
+      }
+      .pop .exhist {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 12px;
+        width: 100%;
+      }
+      .pop .exq input {
+        width: 4.5em;
+      }
+      .pop legend {
+        color: var(--muted);
+        padding: 0 4px;
+      }
+      .pop .actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 10px;
+      }
+      .pop button {
+        font: inherit;
+        font-size: 13px;
+        padding: 5px 12px;
+        border-radius: 6px;
+        border: 1px solid var(--border);
+        background: var(--panel-2);
+        color: var(--text);
+        cursor: pointer;
+      }
+      .pop button.primary {
+        border-color: var(--accent);
+      }
+      .pop button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      .hrow {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        padding: 3px 0;
+      }
+      .hrow label {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex: 1;
+        cursor: pointer;
+      }
+      .hrow .th {
+        display: block;
+        width: 96px;
+        height: 60px;
+        overflow: hidden;
+        flex: none;
+        border: 1px solid var(--border);
+        background: #fff;
+      }
+      .hrow .th img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: top;
+        display: block;
+      }
+      .hrow .nothumb {
+        display: grid;
+        place-items: center;
+        height: 100%;
+        color: #666;
+        font-size: 11px;
+      }
+      .hrow .hl {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+      }
+      .hrow .hl .hint {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .badge {
+        font-size: 11px;
+        padding: 0 6px;
+        border-radius: 99px;
+        background: var(--accent);
+        color: #111;
+      }
+      #histbtn {
+        font: inherit;
+        font-size: 13px;
+        padding: 6px 12px;
+        border-radius: 6px;
+        border: 1px solid var(--border);
+        background: var(--panel);
+        color: var(--text);
+        cursor: pointer;
+      }
+      .hrow .badge {
+        align-self: flex-start;
+      }
+      #exportbtn {
+        padding: 0 12px;
+        font-size: 13px;
+      }
+      #exportbtn:disabled {
+        opacity: 0.5;
+      }
+      /* Crop and zoom. */
+      .cropbar {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        flex-wrap: wrap;
+        font-size: 13px;
+        margin: 0 0 10px;
+        padding: 6px 10px;
+        border: 1px solid var(--accent);
+        border-radius: 6px;
+        background: var(--panel);
+      }
+      .cropbar button {
+        font: inherit;
+        font-size: 13px;
+        padding: 4px 10px;
+        border-radius: 6px;
+        border: 1px solid var(--border);
+        background: var(--panel-2);
+        color: var(--text);
+        cursor: pointer;
+      }
+      .stage.zoomed canvas.magnified {
+        image-rendering: pixelated;
+      }
+      .stage.croptool canvas,
+      .stage.croptool .swipeframe {
+        cursor: crosshair;
+      }
+      .stage.zoomed:not(.croptool) .grid canvas,
+      .stage.zoomed:not(.croptool) .flip canvas {
+        cursor: grab;
+      }
+      .cropdrag {
+        position: fixed;
+        z-index: 50;
+        pointer-events: none;
+        border: 2px dashed var(--accent);
+        background: rgba(120, 180, 255, 0.15);
+      }
+      .setup h3 {
+        margin: 22px 0 4px;
+        font-size: 15px;
+        display: flex;
+        gap: 12px;
+        align-items: center;
+      }
+      .setup h4 {
+        margin: 16px 0 2px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .setup .hint code {
+        font-family: var(--mono);
+      }
+      .setup .acts {
+        white-space: nowrap;
+      }
+      .setup .pp {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        margin: 3px 0;
+      }
+      .setup .pp span {
+        min-width: 70px;
+        color: var(--muted);
+      }
+      .setup td input[data-f="sname"],
+      .setup td input[data-f="pname"] {
+        width: 170px;
+      }
+      .setup td input[data-f="swidths"] {
+        width: 130px;
+      }
+      .setup .mono {
+        font-family: var(--mono);
+        font-size: 12px;
+      }
+      .setup .tree {
+        margin: 8px 0;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .setup .rrow {
+        display: grid;
+        grid-template-columns: 170px minmax(160px, 1fr) minmax(160px, 0.7fr) auto;
+        gap: 6px;
+        align-items: center;
+        padding: 4px 6px 4px calc(6px + var(--depth, 0) * 22px);
+        border-radius: 6px;
+        border: 1px solid transparent;
+      }
+      .setup .rrow.sel {
+        border-color: var(--accent);
+        background: var(--panel);
+      }
+      .setup .rrow .tools {
+        display: flex;
+        gap: 3px;
+      }
+      .setup .rrow .tools button {
+        padding: 3px 8px;
+      }
+      .setup .rrow .tools button[aria-pressed="true"] {
+        border-color: var(--accent);
+      }
+      .setup .fieldmsg {
+        grid-column: 1 / -1;
+        color: var(--danger);
+        font-size: 12px;
+      }
+      .setup .fieldmsg:empty {
+        display: none;
+      }
+      .setup .err {
+        color: var(--danger);
+        font-size: 13px;
+        margin: 14px 0 0;
+        min-height: 1em;
+      }
+      .setup .actions {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        margin: 8px 0 14px;
+      }
+      .setup button:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+      .setup .pick {
+        margin: 10px 0 4px;
+      }
+      .setup .pickbar2 {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 14px;
+        align-items: center;
+        font-size: 13px;
+        margin-bottom: 6px;
+      }
+      .setup .pickwrap {
+        position: relative;
+        width: min(100%, 980px);
+        max-height: 560px;
+        overflow: hidden;
+        cursor: crosshair;
+        touch-action: none;
+        border: 1px solid var(--border);
+        user-select: none;
+      }
+      .setup .pickwrap img {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      .setup .gridwrap {
+        overflow-x: auto;
+      }
+      .setup .grid td:nth-child(2) {
+        width: auto;
+      }
+      .setup .grid td input.from {
+        min-width: 240px;
+      }
+      .setup .pgh {
+        display: flex;
+        gap: 4px;
+        align-items: center;
+      }
+      .setup .pgh input {
+        width: 150px;
+        font-weight: 600;
+      }
+      .setup .pgh button {
+        padding: 3px 8px;
+      }
+      .setup .rg {
+        display: grid;
+        gap: 6px;
+      }
+      .setup .rgf {
+        display: grid;
+        grid-template-columns: 110px 1fr;
+        gap: 8px;
+        align-items: center;
+      }
+      .setup .rgf span {
+        color: var(--muted);
+      }
+      .setup .rgf input:not([type="checkbox"]),
+      .setup .rgf textarea {
+        width: 100%;
+        box-sizing: border-box;
+      }
+      .setup .rgf input[type="checkbox"] {
+        width: auto;
+        justify-self: start;
+      }
+      .setup .pbox {
+        position: absolute;
+        box-sizing: border-box;
+        border: 1px solid rgba(150, 150, 150, 0.8);
+        pointer-events: none;
+      }
+      .setup .pbox.cur {
+        border: 2px solid var(--accent);
+        background: rgba(120, 180, 255, 0.12);
+      }
+      .setup .pbox.draft {
+        border: 2px dashed #f2c14e;
+      }
+      .setup .pbox.rub {
+        border: 2px solid #f47067;
+        background: rgba(244, 112, 103, 0.15);
+      }
+      .setup .pbox[hidden] {
+        display: none;
+      }
+      .setup button.primary {
+        border-color: var(--accent);
+        box-shadow: inset 0 -3px 0 var(--accent);
+        background: var(--panel-2);
+      }
+      .setup dl {
+        margin-top: 18px;
+        align-items: start;
+      }
+      .setup .actions {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        margin: 4px 0 18px;
+      }
+      .legend .warn {
+        color: var(--warn);
+      }
+      .empty {
+        padding: 40px;
+        color: var(--muted);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="top">
+      <h1 id="title">Visual diff</h1>
+      <div id="status" class="status" role="status"></div>
+      <div class="tools">
+        <div class="group seg" id="pages" data-viz-id="pages" data-label="Page"></div>
+        <div class="group seg" id="modes" data-viz-id="modes" data-label="View mode"></div>
+        <div class="group seg icons" id="vps" data-viz-id="viewports" data-label="Viewport"></div>
+        <div class="group icons">
+          <button
+            type="button"
+            id="cropbtn"
+            aria-pressed="false"
+            aria-label="Crop"
+            title="Crop: drag a rectangle on a picture (or Shift-drag any time). Ctrl or Cmd + wheel, or pinch, zooms; drag pans once zoomed; Esc shows the whole part."
+            data-viz-id="crop"
+            data-label="Crop"
+          >
+            ▭
+          </button>
+          <button
+            type="button"
+            id="exportbtn"
+            aria-label="Export a copy that opens from disk"
+            title="Export: download this comparison as one HTML file that opens from disk, no server needed"
+            data-viz-id="export"
+            data-label="Export"
+          >
+            ⤓ Export
+          </button>
+          <button
+            type="button"
+            id="setup"
+            aria-pressed="false"
+            aria-label="Setup: sources and config"
+            title="Setup: sources and config"
+            data-viz-id="setup"
+            data-label="Setup"
+          >
+            ⚙
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="main">
+      <div class="side">
+        <section class="commits" id="commits" hidden aria-label="Commits"></section>
+        <nav class="rail" id="rail"></nav>
+      </div>
+      <div class="work">
+        <div class="pickbar" id="pickbar" data-viz-id="pickbar" data-label="Sources shown"></div>
+        <div class="stage" id="stage">
+          <div class="empty">No captures yet: run visual-diff-viz.</div>
+        </div>
+      </div>
+    </div>
+    <script src="data.js" onerror="void 0"></script>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,3 @@
+# Tests
+
+`tests/test_pc.py` (stdlib `unittest`, needs only ffmpeg; Pillow for one case) needs no model and runs on macOS and Windows: frame times from a transcript, mlx-vlm only on darwin, the `--transcript` lines, the stills engine with a stubbed reader, the exact `--claude` command line (a fake `claude` on PATH) and `--private` leaving nothing in the home, temp and media folders on success and on failure. `tests/run-tests.sh` runs it first, then builds a tiny narrated clip and a silent clip with ffmpeg + macOS `say`, then checks: silence detection (narrated vs silent), Whisper word-timestamp output, prompt construction for all three modes, and the `RVL_FAILED` fallback path. Run after changing the engine.

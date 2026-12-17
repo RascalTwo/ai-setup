@@ -1,0 +1,818 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>caretaker — brief the one who remembers the lab</title>
+    <meta name="viz:uid" content="v-a41f6e0c8d25" />
+    <meta name="viz:posture" content="local" />
+    <meta name="viz:listed" content="unlisted" />
+    <meta name="viz:title" content="caretaker" />
+    <meta
+      name="viz:description"
+      content="Hands home lab work to the caretaker, a long-lived assistant session on the home PC, over ssh with the message on stdin, and relays its answer. A personal skill."
+    />
+    <meta name="viz:card" content="self" />
+    <meta name="viz:page-kind" content="poster-dive" />
+    <link rel="stylesheet" href="/_kit/viz-kit.css" />
+    <link rel="stylesheet" href="/_kit/viz-og.css" />
+    <link rel="stylesheet" href="/_kit/poster.css" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: var(--bg);
+      }
+      body {
+        overflow-x: hidden;
+      }
+      .og-card::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border: 1px solid var(--border);
+        pointer-events: none;
+      }
+      .scroll-cue {
+        text-align: center;
+        color: var(--muted);
+        font-family: var(--mono);
+        font-size: 12px;
+        padding: 18px 0 0;
+      }
+      .dive {
+        max-width: 820px;
+        margin: 0 auto;
+        padding: 26px 28px 90px;
+      }
+      .dive h2 {
+        font-size: 12.5px;
+        text-transform: uppercase;
+        letter-spacing: 0.16em;
+        color: var(--accent);
+        margin: 34px 0 10px;
+      }
+      .dive h2:first-of-type {
+        margin-top: 18px;
+      }
+      .dive p {
+        font-size: 16.5px;
+        line-height: 1.65;
+        color: var(--text);
+        margin: 0 0 14px;
+      }
+      .dive li {
+        font-size: 16px;
+        line-height: 1.6;
+        margin-bottom: 9px;
+      }
+      .dive code,
+      .dive pre {
+        font-family: var(--mono);
+        font-size: 14px;
+      }
+      .dive pre {
+        background:
+          linear-gradient(to right, #0e1117 30%, transparent) 0 0 / 28px 100% no-repeat local,
+          linear-gradient(to left, #0e1117 30%, transparent) 100% 0 / 28px 100% no-repeat local,
+          radial-gradient(farthest-side at 0 50%, rgba(255, 255, 255, 0.22), transparent) 0 0 / 12px
+            100% no-repeat scroll,
+          radial-gradient(farthest-side at 100% 50%, rgba(255, 255, 255, 0.22), transparent) 100%
+            0 / 12px 100% no-repeat scroll,
+          #0e1117;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 10px 12px;
+        overflow-x: auto;
+        white-space: pre;
+      }
+      .dive td code {
+        overflow-wrap: break-word;
+      }
+      @media (max-width: 700px) {
+        .dive pre {
+          white-space: pre-wrap;
+          overflow-wrap: anywhere;
+        }
+        .dive table,
+        .dive tbody,
+        .dive tr,
+        .dive td {
+          display: block;
+        }
+        .dive tr:has(th) {
+          display: none;
+        }
+        .dive tr {
+          border-bottom: 1px solid var(--border);
+          padding: 8px 0;
+        }
+        .dive td {
+          border: 0;
+          padding: 3px 0;
+        }
+        .dive td::before {
+          content: attr(data-th);
+          display: block;
+          font-size: 11.5px;
+          letter-spacing: 0.08em;
+          text-transform: uppercase;
+          color: var(--muted);
+        }
+      }
+      .dive table {
+        border-collapse: collapse;
+        width: 100%;
+        margin: 4px 0 14px;
+        font-size: 15px;
+      }
+      .dive th,
+      .dive td {
+        text-align: left;
+        padding: 6px 10px;
+        border-bottom: 1px solid var(--border);
+        vertical-align: top;
+      }
+      .dive th {
+        color: var(--muted);
+        font-weight: 600;
+        font-size: 12.5px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+      .note {
+        border: 1px solid var(--border);
+        border-left: 3px solid var(--warn);
+        border-radius: 8px;
+        background: #0f141b;
+        padding: 10px 14px;
+        margin: 0 0 16px;
+      }
+      .note p {
+        font-size: 15px;
+        margin: 0;
+      }
+      .og-card {
+        padding: 54px 60px;
+        gap: 44px;
+        align-items: center;
+        box-sizing: border-box;
+      }
+      .card-l {
+        flex: 1.15;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 16px;
+      }
+      .mini {
+        flex: 1;
+        background: #0d1320;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 18px 20px;
+        display: grid;
+        gap: 12px;
+      }
+      .mini svg {
+        display: block;
+        width: 100%;
+      }
+      .mini text {
+        font: 13px system-ui;
+        fill: var(--text);
+      }
+      .mini .dim {
+        fill: var(--muted);
+        font-size: 12px;
+      }
+      .chips {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .chips span {
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        padding: 5px 14px;
+        font-size: 15px;
+        color: var(--muted);
+      }
+      .hook {
+        font-size: 64px;
+        line-height: 1.04;
+        margin: 0;
+        letter-spacing: -0.02em;
+      }
+      .hook em {
+        color: var(--accent);
+        font-style: normal;
+      }
+      .svgwrap {
+        margin: 18px 0 8px;
+        overflow-x: auto;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background:
+          linear-gradient(to right, #0e1117 30%, transparent) 0 0 / 36px 100% no-repeat local,
+          linear-gradient(to left, #0e1117 30%, transparent) 100% 0 / 36px 100% no-repeat local,
+          radial-gradient(farthest-side at 0 50%, rgba(255, 255, 255, 0.28), transparent) 0 0 / 14px
+            100% no-repeat scroll,
+          radial-gradient(farthest-side at 100% 50%, rgba(255, 255, 255, 0.28), transparent) 100%
+            0 / 14px 100% no-repeat scroll,
+          #0e1117;
+      }
+      .svgwrap svg {
+        display: block;
+        width: 100%;
+        min-width: 600px;
+        height: auto;
+      }
+      .svgwrap svg text {
+        font: 13px system-ui;
+        fill: var(--text);
+      }
+      .svgwrap svg .dim {
+        fill: #aab4c0;
+        font-size: 12.5px;
+      }
+      .svgwrap svg .edge {
+        fill: var(--accent);
+        font-size: 12px;
+      }
+      .svgwrap svg .arrow {
+        stroke: #9fb0c3;
+        stroke-width: 2;
+        fill: none;
+      }
+      .svgwrap svg .arrow.alt {
+        stroke-dasharray: 4 4;
+      }
+      .svgwrap svg .box {
+        fill: #18233a;
+        stroke: #5b8def;
+      }
+      .svgwrap svg .pc {
+        fill: #1c1830;
+        stroke: #bc8cff;
+      }
+      .svgwrap svg .gate {
+        fill: #2a2412;
+        stroke: #e3b341;
+      }
+      .svgwrap svg .ok {
+        fill: #14301f;
+        stroke: #3fb950;
+      }
+      .svgwrap svg .bad {
+        fill: #2a1416;
+        stroke: #f85149;
+      }
+      .cue-x {
+        display: none;
+        margin: 0 0 12px;
+        font: 12px var(--mono);
+        color: var(--warn);
+      }
+      @media (max-width: 700px) {
+        .dive .cue-x {
+          display: block;
+        }
+      }
+      .fig {
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        background: var(--panel);
+        padding: 18px 20px 16px;
+        margin: 0 0 16px;
+      }
+      .fig .stage {
+        background: #0b0f16;
+        border: 1px solid var(--border);
+        border-radius: 11px;
+        padding: 16px 18px;
+        min-height: 190px;
+      }
+      .stage .row {
+        display: flex;
+        justify-content: space-between;
+        gap: 14px;
+        font-family: var(--mono);
+        font-size: 13px;
+        padding: 7px 0;
+        border-bottom: 1px solid var(--border);
+      }
+      .stage .row span:last-child {
+        text-align: right;
+      }
+      @media (max-width: 700px) {
+        .stage .row {
+          flex-direction: column;
+          gap: 2px;
+        }
+        .stage .row span:last-child {
+          text-align: left;
+        }
+      }
+      .fig .lede {
+        font-size: 15.5px;
+        line-height: 1.55;
+        color: var(--text);
+        margin: 14px 0 0;
+        min-height: 72px;
+      }
+      .fig .lede b {
+        color: #fff;
+      }
+      .ctrl {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 9px;
+        margin-top: 13px;
+      }
+      .ctrl button {
+        font-family: var(--mono);
+        font-size: 13px;
+        color: var(--text);
+        background: #0b0f16;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 7px 13px;
+        cursor: pointer;
+      }
+      .ctrl button:hover {
+        border-color: var(--c5);
+        color: #fff;
+      }
+      .ctrl .pos {
+        font-family: var(--mono);
+        font-size: 12.5px;
+        color: var(--muted);
+        margin-left: 4px;
+      }
+      .ctrl .hint {
+        margin-left: auto;
+        font-family: var(--mono);
+        font-size: 11.5px;
+        color: var(--muted);
+      }
+      .chips span {
+        color: #b8c2cf;
+        border-color: #3a4658;
+      }
+      .mini .dim {
+        fill: #aab4c0;
+        font-size: 13px;
+      }
+      .svgwrap svg .dim {
+        font-size: 13.5px;
+      }
+      .fig .stage {
+        min-height: 0;
+      }
+    </style>
+  </head>
+  <body class="og-poster og-poster-dive">
+    <div id="fit">
+      <div
+        class="og-card"
+        data-atom="caretaker"
+        data-viz-id="poster-card"
+        data-label="caretaker poster card"
+      >
+        <div class="card-l">
+          <div class="eyebrow"><span class="dot"></span>PERSONAL SKILL &middot; CARETAKER</div>
+          <h1 class="hook" style="font-size: 58px">A peer who<br /><em>remembers</em> the lab.</h1>
+          <p class="sub">
+            <b>caretaker</b> briefs a long-lived Claude Code session on the home PC that looks after
+            the home lab, waits for it, and relays its answer.
+          </p>
+          <div class="chips">
+            <span>send &middot; wait &middot; read</span><span>ssh, message on stdin</span
+            ><span>personal skill</span>
+          </div>
+        </div>
+        <div class="mini" data-viz-id="mini-caretaker" data-label="caretaker at a glance">
+          <svg
+            viewBox="0 0 440 270"
+            role="img"
+            aria-label="The agent sends a brief over ssh to the caretaker session on the home PC and reads its answer"
+          >
+            <defs>
+              <marker
+                id="ah-card"
+                viewBox="0 0 10 10"
+                refX="9"
+                refY="5"
+                markerWidth="7"
+                markerHeight="7"
+                orient="auto-start-reverse"
+              >
+                <path d="M0 0L10 5L0 10z" fill="#8aa" />
+              </marker>
+            </defs>
+            <text x="220" y="26" text-anchor="middle" class="dim">
+              a brief goes in, an answer comes back
+            </text>
+            <rect
+              x="20"
+              y="60"
+              width="110"
+              height="60"
+              rx="10"
+              fill="#18233a"
+              stroke="#5b8def"
+              data-viz-id="mini-agent"
+              data-label="the agent"
+            />
+            <text x="75" y="86" text-anchor="middle">Agent</text>
+            <text x="75" y="104" text-anchor="middle" class="dim">writes a brief</text>
+            <rect
+              x="165"
+              y="60"
+              width="110"
+              height="60"
+              rx="10"
+              fill="#14301f"
+              stroke="#3fb950"
+              data-viz-id="mini-ssh"
+              data-label="ssh"
+            />
+            <text x="220" y="86" text-anchor="middle">ssh</text>
+            <text x="220" y="104" text-anchor="middle" class="dim">message on stdin</text>
+            <rect
+              x="310"
+              y="60"
+              width="110"
+              height="60"
+              rx="10"
+              fill="#1c1830"
+              stroke="#bc8cff"
+              data-viz-id="mini-ct"
+              data-label="the caretaker session"
+            />
+            <text x="365" y="86" text-anchor="middle">caretaker</text>
+            <text x="365" y="104" text-anchor="middle" class="dim">on the home PC</text>
+            <path
+              d="M130 90H165M275 90H310"
+              stroke="#8aa"
+              stroke-width="1.6"
+              fill="none"
+              marker-end="url(#ah-card)"
+            />
+            <rect x="20" y="152" width="400" height="104" rx="8" fill="#0e1117" stroke="#263040" />
+            <text x="34" y="178" font-family="monospace" font-size="12.5" fill="#7ee787">
+              ssh &lt;alias&gt; &quot;$C send&quot; &lt; brief.txt
+            </text>
+            <text x="34" y="198" class="dim">opens it if none is running</text>
+            <text x="34" y="224" font-family="monospace" font-size="12.5" fill="#7ee787">
+              ssh &lt;alias&gt; &quot;$C wait&quot;
+            </text>
+            <text x="34" y="244" class="dim">blocks, then prints its answer</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+    <!-- install:start -->
+    <section class="install" data-viz-id="install-strip" data-label="how to install caretaker">
+      <style>
+        .install {
+          max-width: 820px;
+          margin: 26px auto 0;
+          padding: 12px 16px;
+          border: 1px solid #263040;
+          border-left: 3px solid var(--accent);
+          border-radius: 8px;
+          background: #0f141b;
+          font-family: var(--mono);
+        }
+        .install header {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          font-size: 12px;
+          font-weight: 600;
+          letter-spacing: 0.16em;
+          color: var(--accent);
+        }
+        .install button {
+          font: 12px var(--mono);
+          color: #9aa4b2;
+          background: none;
+          border: 1px solid #2f3846;
+          border-radius: 5px;
+          padding: 1px 8px;
+          cursor: pointer;
+        }
+        .install pre {
+          margin: 8px 0 0;
+          font: 13px/1.6 var(--mono);
+          color: #d7dde6;
+          white-space: pre-wrap;
+          word-break: break-word;
+        }
+        .install .l::before {
+          content: "$ ";
+          color: #5b6573;
+        }
+        .install .c {
+          color: #7ee787;
+        }
+        .install .f {
+          color: #d2a8ff;
+        }
+        .install .r {
+          color: #79c0ff;
+        }
+        .install p {
+          margin: 8px 0 0;
+          font-size: 12.5px;
+          color: #9aa4b2;
+        }
+        .install .why {
+          color: var(--warn);
+        }
+        .install .needs code,
+        .install .needs a {
+          display: inline-block;
+          padding: 0 7px;
+          border: 1px solid #2f3846;
+          border-radius: 5px;
+          color: #cfd6df;
+          text-decoration: none;
+        }
+        .install .needs a.man {
+          border-style: dashed;
+          color: var(--warn);
+        }
+      </style>
+      <header>
+        INSTALL<button
+          type="button"
+          onclick="
+            navigator.clipboard.writeText(this.closest('.install').querySelector('pre').innerText)
+          "
+        >
+          copy
+        </button>
+      </header>
+      <pre><span class="l"><span class="c">npx</span> skills add <span class="r">RascalTwo/ai-setup</span> <span class="f">-g</span> <span class="f">-s</span> caretaker <span class="f">-s</span> home-pc</span></pre>
+      <p class="needs">needs <code>ssh</code> <code>scp</code> <code>tailscale</code></p>
+    </section>
+    <!-- install:end -->
+    <div class="scroll-cue">&darr; scroll</div>
+    <article class="dive">
+      <h2 data-beat="why">Every session re-learned the lab</h2>
+      <p>
+        Looking after a home lab (the NAS and its apps, Home Assistant&rsquo;s setup, a cloud front
+        server, the services a repo runs) takes two things an ordinary working session lacks: a
+        memory of everything already done there, and the credentials to act. Without them each
+        session starts by rediscovering the machines and has to be handed keys it should not carry
+        around. <b>caretaker</b> keeps both in one long-lived session on the home PC and treats it
+        as a peer you talk to over a wire: you brief it, it works, you relay what it says.
+      </p>
+      <div class="note">
+        <p>
+          <b>A personal skill.</b> The caretaker is a member of a private program (the retinue), so
+          you cannot run it from this repo. It is published in this public repo to show how it
+          works, but it describes one person&rsquo;s setup, so <code>install.ts</code> does not link
+          it by default. Opt in with <code>"personal": true</code> in
+          <code>~/.agents/install.json</code>, or run <code>node install.ts --personal</code> for
+          one run.
+        </p>
+      </div>
+      <h2 data-beat="using">Say &ldquo;tell the caretaker&rdquo;</h2>
+      <p>
+        It fires on &ldquo;caretaker&rdquo; (spoken &ldquo;care taker&rdquo;), &ldquo;tell the
+        caretaker&rdquo;, or any job on the NAS, its apps, Home Assistant&rsquo;s setup, the cloud
+        front server or the lab repo&rsquo;s running services. The agent reads the home PC&rsquo;s
+        machine note in basic-memory first for the script path and machine names, then uses three
+        verbs:
+      </p>
+      <pre>
+C='python &lt;the caretaker script, from the machine note&gt;'
+ssh &lt;alias&gt; "$C send" &lt; message.txt   # opens it if none is running, sends, prints its pane
+ssh &lt;alias&gt; "$C wait"                 # blocks until it finishes, then prints its last answer
+ssh &lt;alias&gt; "$C read"                 # its last answer, right now</pre>
+      <p>
+        Send a brief, not a command line: what you want done or found out, why, and what it cannot
+        know (what the user said, what you tried).
+      </p>
+      <h2 data-beat="limits">What caretaker won&rsquo;t do</h2>
+      <ul>
+        <li>
+          It is not a remote shell. It hands over a brief and relays an answer; the caretaker
+          session does the work with its own judgement.
+        </li>
+        <li>
+          It does not wake the PC. If the home PC is asleep or off, the
+          <code>home-pc</code> skill&rsquo;s gotchas apply and the job waits.
+        </li>
+        <li>
+          It is slow on purpose: a quick question takes a minute or two, updating every app much
+          longer, so <code>wait</code> runs in the background.
+        </li>
+        <li>
+          It does not explain the lab to the caretaker, which already knows it, and it does not
+          decide for it: the caretaker acts without asking except on its own hard-to-undo ideas,
+          which come back as a question for the user.
+        </li>
+        <li>
+          It cannot be run without the private caretaker member and its machine; this skill shows
+          the pattern.
+        </li>
+      </ul>
+      <h2 data-beat="where">Where caretaker lives</h2>
+      <p>
+        Skill <code>skills/caretaker/SKILL.md</code>, instructions only with no scripts. It
+        integrates <b>retinue</b>, the private program that holds the caretaker member on the home
+        PC, and requires the <code>home-pc</code> skill and <code>ssh</code>. The PC&rsquo;s paths
+        and the lab&rsquo;s machine names live outside this public repo in the home PC&rsquo;s
+        machine note in basic-memory; the member&rsquo;s own design lives in its README inside the
+        retinue checkout. The caretaker&rsquo;s log is in the agent state folder on the PC, not
+        here. The skill declares no state of its own, so there is nothing of caretaker&rsquo;s on
+        this machine to delete.
+      </p>
+      <h2 data-beat="how">Facts, brief, send, wait, relay</h2>
+      <p>
+        What the agent is told to do for one request. Step through it, then see the same path as a
+        picture.
+      </p>
+      <div class="fig" data-viz-id="caretaker-stepper" data-label="stepper: one caretaker request">
+        <div class="stage" id="stage"></div>
+        <p class="lede" id="lede"></p>
+        <div class="ctrl">
+          <button id="prev" aria-label="previous step">&lsaquo; back</button>
+          <button id="play">&#9654; play</button>
+          <button id="next" aria-label="next step">next &rsaquo;</button>
+          <span class="pos" id="pos"></span>
+          <span class="hint">&larr; &rarr; arrow keys</span>
+        </div>
+      </div>
+      <p class="cue-x">&larr; the diagram scrolls sideways &rarr;</p>
+      <div class="svgwrap">
+        <svg
+          viewBox="0 0 800 352"
+          role="img"
+          aria-label="A brief is written to a file, sent over ssh and Tailscale to the caretaker script on the home PC, which drives the caretaker session; the session acts on the lab, its last answer is printed by wait or read, and the agent relays it or asks the user"
+        >
+          <defs>
+            <marker
+              id="ah"
+              viewBox="0 0 10 10"
+              refX="9"
+              refY="5"
+              markerWidth="7"
+              markerHeight="7"
+              orient="auto-start-reverse"
+            >
+              <path d="M0 0L10 5L0 10z" fill="#8aa" />
+            </marker>
+          </defs>
+          <rect
+            class="box"
+            x="14"
+            y="24"
+            width="170"
+            height="56"
+            rx="8"
+            data-viz-id="n-agent"
+            data-label="write the brief"
+          />
+          <text x="26" y="47">1 Write message.txt</text>
+          <text x="26" y="66" class="dim">a brief, not a command</text>
+          <rect
+            class="box"
+            x="212"
+            y="24"
+            width="170"
+            height="56"
+            rx="8"
+            data-viz-id="n-ssh"
+            data-label="ssh client"
+          />
+          <text x="224" y="47">2 ssh &lt;alias&gt;</text>
+          <text x="224" y="66" class="dim">message on stdin</text>
+          <rect
+            class="ok"
+            x="410"
+            y="24"
+            width="170"
+            height="56"
+            rx="8"
+            data-viz-id="n-ts"
+            data-label="Tailscale tunnel"
+          />
+          <text x="422" y="47">3 Tailscale tunnel</text>
+          <text x="422" y="66" class="dim">any network</text>
+          <rect
+            class="pc"
+            x="608"
+            y="24"
+            width="170"
+            height="56"
+            rx="8"
+            data-viz-id="n-script"
+            data-label="caretaker script"
+          />
+          <text x="620" y="47">4 caretaker script</text>
+          <text x="620" y="66" class="dim">send, wait, read</text>
+          <rect
+            class="pc"
+            x="608"
+            y="130"
+            width="170"
+            height="56"
+            rx="8"
+            data-viz-id="n-sess"
+            data-label="caretaker session"
+          />
+          <text x="620" y="153">5 caretaker session</text>
+          <text x="620" y="172" class="dim">own memory and keys</text>
+          <rect
+            class="ok"
+            x="410"
+            y="130"
+            width="170"
+            height="56"
+            rx="8"
+            data-viz-id="n-lab"
+            data-label="the home lab"
+          />
+          <text x="422" y="153">6 the home lab</text>
+          <text x="422" y="172" class="dim">NAS, apps, front server</text>
+          <rect
+            class="gate"
+            x="608"
+            y="236"
+            width="170"
+            height="56"
+            rx="8"
+            data-viz-id="n-ans"
+            data-label="last answer"
+          />
+          <text x="620" y="259">7 its last answer</text>
+          <text x="620" y="278" class="dim">printed pane</text>
+          <rect
+            class="pc"
+            x="410"
+            y="236"
+            width="170"
+            height="56"
+            rx="8"
+            data-viz-id="n-wait"
+            data-label="wait or read"
+          />
+          <text x="422" y="259">wait / read</text>
+          <text x="422" y="278" class="dim">blocks, then prints</text>
+          <rect
+            class="box"
+            x="212"
+            y="236"
+            width="170"
+            height="56"
+            rx="8"
+            data-viz-id="n-relay"
+            data-label="relay"
+          />
+          <text x="224" y="259">8 you relay it</text>
+          <text x="224" y="278" class="dim">as its answer</text>
+          <rect
+            class="gate"
+            x="14"
+            y="236"
+            width="170"
+            height="56"
+            rx="8"
+            data-viz-id="n-ask"
+            data-label="question for the user"
+          />
+          <text x="26" y="259">a question for you</text>
+          <text x="26" y="278" class="dim">ask, then send again</text>
+          <path class="arrow" marker-end="url(#ah)" d="M184 52H212" />
+          <path class="arrow" marker-end="url(#ah)" d="M382 52H410" />
+          <path class="arrow" marker-end="url(#ah)" d="M580 52H608" />
+          <path class="arrow" marker-end="url(#ah)" d="M693 80V130" />
+          <path class="arrow" marker-end="url(#ah)" d="M608 158H580" />
+          <path class="arrow" marker-end="url(#ah)" d="M693 186V236" />
+          <path class="arrow" marker-end="url(#ah)" d="M608 264H580" />
+          <path class="arrow" marker-end="url(#ah)" d="M410 264H382" />
+          <path class="arrow alt" marker-end="url(#ah)" d="M212 264H184" />
+          <text x="14" y="320" class="dim">solid: one request</text>
+          <text x="14" y="338" class="dim">
+            dashed: only when its answer is a question; the reply is another send, in the same
+            conversation
+          </text>
+        </svg>
+      </div>
+      <p>
+        The last dashed hop is what makes it a peer rather than a tool: its answer can be a
+        question, and the answer to that question belongs to the user, so the agent puts it to them
+        and sends their reply back as a follow-up.
+      </p>
+    </article>
+    <script type="module" src="/_kit/poster.js"></script>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

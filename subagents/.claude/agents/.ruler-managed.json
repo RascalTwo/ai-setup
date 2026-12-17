@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "paths": [
+    "code-reviewer.md",
+    "docs-currency-reviewer.md",
+    "fidelity-reviewer.md",
+    "qa-validator.md",
+    "reuse-reviewer.md",
+    "security-reviewer.md",
+    "test-reviewer.md"
+  ]
+}

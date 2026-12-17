@@ -1,0 +1,75 @@
+name: Agent run PR
+
+# When a person opens a PR from an agent-run branch (<run-branch-prefix><issue>), this fills its description from the run's
+# PR bundle and publishes the bundle's PR artifacts (see tools/agent-run/README.md, "The PR bundle"). No AI, no secrets:
+# the job's own token, with contents (image upload) and pull-requests write. It never checks out or runs the PR's code:
+# the bundle and the scripts that publish it come from the run's state artifact, made by the harness's agent job.
+#
+# Caller: `on: pull_request_target: types: [opened, reopened]` (the default branch's workflow runs, with a write token,
+# for a PR from any branch; this job acts only on the run branches of the same repo), or `workflow_dispatch` with `pr`.
+on:
+  workflow_call:
+    inputs:
+      run-branch-prefix:
+        description: The run branches' prefix, as given to agent-run.yml.
+        type: string
+        default: agent-run/
+      pr:
+        description: A PR number to publish to by hand (testing, or a PR opened before this workflow existed). Default the event's PR.
+        type: number
+        default: 0
+
+permissions: {}
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write # uploading the images (user-attachments) through the artifacts CLI
+      pull-requests: write # the description and the artifacts
+      actions: read # the run's state artifact
+    steps:
+      - name: Find the PR and its run
+        id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PREFIX: ${{ inputs.run-branch-prefix }}
+          INPUT_PR: ${{ inputs.pr }}
+          EVENT_PR: ${{ github.event.pull_request.number }}
+        run: |
+          [[ "$PREFIX" =~ ^[A-Za-z0-9._/-]+$ ]] || { echo "run-branch-prefix isn't a branch prefix: $PREFIX"; exit 1; }
+          pr=$([ "$INPUT_PR" != 0 ] && echo "$INPUT_PR" || echo "$EVENT_PR")
+          [[ "$pr" =~ ^[0-9]+$ ]] || { echo "no PR number"; exit 1; }
+          read -r head same <<< "$(gh api "repos/$GITHUB_REPOSITORY/pulls/$pr" -q '"\(.head.ref) \(.head.repo.full_name == .base.repo.full_name)"')"
+          issue=${head#"$PREFIX"}
+          if [ "$same" != true ] || [ "$issue" = "$head" ] || ! [[ "$issue" =~ ^[A-Za-z0-9._-]+$ ]]; then
+            echo "PR #$pr is from $head, not a run branch ($PREFIX<issue>) of this repo: nothing to do"; exit 0
+          fi
+          { echo "pr=$pr"; echo "issue=$issue"; } >> "$GITHUB_OUTPUT"
+
+      - name: Get the run's PR bundle
+        id: bundle
+        if: steps.pr.outputs.issue != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE: ${{ steps.pr.outputs.issue }}
+        run: |
+          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=state-$ISSUE&per_page=5" -q '[.artifacts[] | select(.expired | not)][0].workflow_run.id // empty')
+          [ -n "$id" ] || { echo "no state-$ISSUE artifact: nothing to publish"; exit 0; }
+          gh run download "$id" -R "$GITHUB_REPOSITORY" -n "state-$ISSUE" -D /tmp/state
+          dir="/tmp/state/.agents/state/agent-run/$ISSUE/pr"
+          [ -s "$dir/title.txt" ] && [ -s "$dir/body.md" ] || { echo "run $id left no PR bundle (it stopped before its gate?)"; exit 0; }
+          echo "dir=$dir" >> "$GITHUB_OUTPUT"
+
+      - name: Publish it to the PR
+        if: steps.bundle.outputs.dir != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUNDLE: ${{ steps.bundle.outputs.dir }}
+          PR: ${{ steps.pr.outputs.pr }}
+        run: |
+          # The run put its own publisher beside the bundle (.harness): the same scripts that made it, nothing fetched.
+          [ -f "$BUNDLE/.harness/pr-publish.mjs" ] || { echo "the bundle has no publisher (.harness/): made by an older harness"; exit 1; }
+          gh extension install github/gh-pr-artifact --pin v0.5.1 > /dev/null
+          node "$BUNDLE/.harness/pr-publish.mjs" "$BUNDLE" "$GITHUB_REPOSITORY" "$PR" | tee -a "$GITHUB_STEP_SUMMARY"

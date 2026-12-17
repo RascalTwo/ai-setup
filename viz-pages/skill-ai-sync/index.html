@@ -1,0 +1,844 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ai-sync — two machines, one hub, nothing thrown away</title>
+    <meta name="viz:uid" content="v-310b5d6cb75e" />
+    <meta name="viz:posture" content="local" />
+    <meta name="viz:listed" content="unlisted" />
+    <meta name="viz:title" content="ai-sync" />
+    <meta
+      name="viz:description"
+      content="Keeps a Mac and a Windows PC in step through a private git hub every 30 minutes: stash, fetch, rebase, push, pop, and never a reset. A personal skill."
+    />
+    <meta name="viz:card" content="self" />
+    <meta name="viz:page-kind" content="poster-dive" />
+    <link rel="stylesheet" href="/_kit/viz-kit.css" />
+    <link rel="stylesheet" href="/_kit/viz-og.css" />
+    <link rel="stylesheet" href="/_kit/poster.css" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: var(--bg);
+      }
+      body {
+        overflow-x: hidden;
+      }
+      .og-card::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border: 1px solid var(--border);
+        pointer-events: none;
+      }
+      .scroll-cue {
+        text-align: center;
+        color: var(--muted);
+        font-family: var(--mono);
+        font-size: 12px;
+        padding: 18px 0 0;
+      }
+      .dive {
+        max-width: 820px;
+        margin: 0 auto;
+        padding: 26px 28px 90px;
+      }
+      .dive h2 {
+        font-size: 12.5px;
+        text-transform: uppercase;
+        letter-spacing: 0.16em;
+        color: var(--accent);
+        margin: 34px 0 10px;
+      }
+      .dive h2:first-of-type {
+        margin-top: 18px;
+      }
+      .dive p {
+        font-size: 16.5px;
+        line-height: 1.65;
+        color: var(--text);
+        margin: 0 0 14px;
+      }
+      .dive li {
+        font-size: 16px;
+        line-height: 1.6;
+        margin-bottom: 9px;
+      }
+      .dive code,
+      .dive pre {
+        font-family: var(--mono);
+        font-size: 14px;
+      }
+      .dive pre {
+        background:
+          linear-gradient(to right, #0e1117 30%, transparent) 0 0 / 28px 100% no-repeat local,
+          linear-gradient(to left, #0e1117 30%, transparent) 100% 0 / 28px 100% no-repeat local,
+          radial-gradient(farthest-side at 0 50%, rgba(255, 255, 255, 0.22), transparent) 0 0 / 12px
+            100% no-repeat scroll,
+          radial-gradient(farthest-side at 100% 50%, rgba(255, 255, 255, 0.22), transparent) 100%
+            0 / 12px 100% no-repeat scroll,
+          #0e1117;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 10px 12px;
+        overflow-x: auto;
+        white-space: pre;
+      }
+      .dive td code {
+        overflow-wrap: break-word;
+      }
+      @media (max-width: 700px) {
+        .dive pre {
+          white-space: pre-wrap;
+          overflow-wrap: anywhere;
+        }
+        .dive table,
+        .dive tbody,
+        .dive tr,
+        .dive td {
+          display: block;
+        }
+        .dive tr:has(th) {
+          display: none;
+        }
+        .dive tr {
+          border-bottom: 1px solid var(--border);
+          padding: 8px 0;
+        }
+        .dive td {
+          border: 0;
+          padding: 3px 0;
+        }
+        .dive td::before {
+          content: attr(data-th);
+          display: block;
+          font-size: 11.5px;
+          letter-spacing: 0.08em;
+          text-transform: uppercase;
+          color: var(--muted);
+        }
+      }
+      .dive table {
+        border-collapse: collapse;
+        width: 100%;
+        margin: 4px 0 14px;
+        font-size: 15px;
+      }
+      .dive th,
+      .dive td {
+        text-align: left;
+        padding: 6px 10px;
+        border-bottom: 1px solid var(--border);
+        vertical-align: top;
+      }
+      .dive th {
+        color: var(--muted);
+        font-weight: 600;
+        font-size: 12.5px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+      .note {
+        border: 1px solid var(--border);
+        border-left: 3px solid var(--warn);
+        border-radius: 8px;
+        background: #0f141b;
+        padding: 10px 14px;
+        margin: 0 0 16px;
+      }
+      .note p {
+        font-size: 15px;
+        margin: 0;
+      }
+      .og-card {
+        padding: 54px 60px;
+        gap: 44px;
+        align-items: center;
+        box-sizing: border-box;
+      }
+      .card-l {
+        flex: 1.15;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 16px;
+      }
+      .mini {
+        flex: 1;
+        background: #0d1320;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 18px 20px;
+        display: grid;
+        gap: 12px;
+      }
+      .mini svg {
+        display: block;
+        width: 100%;
+      }
+      .mini text {
+        font: 13px system-ui;
+        fill: var(--text);
+      }
+      .mini .dim {
+        fill: var(--muted);
+        font-size: 12px;
+      }
+      .chips {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .chips span {
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        padding: 5px 14px;
+        font-size: 15px;
+        color: var(--muted);
+      }
+      .hook {
+        font-size: 64px;
+        line-height: 1.04;
+        margin: 0;
+        letter-spacing: -0.02em;
+      }
+      .hook em {
+        color: var(--accent);
+        font-style: normal;
+      }
+      .svgwrap {
+        margin: 18px 0 8px;
+        overflow-x: auto;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background:
+          linear-gradient(to right, #0e1117 30%, transparent) 0 0 / 36px 100% no-repeat local,
+          linear-gradient(to left, #0e1117 30%, transparent) 100% 0 / 36px 100% no-repeat local,
+          radial-gradient(farthest-side at 0 50%, rgba(255, 255, 255, 0.28), transparent) 0 0 / 14px
+            100% no-repeat scroll,
+          radial-gradient(farthest-side at 100% 50%, rgba(255, 255, 255, 0.28), transparent) 100%
+            0 / 14px 100% no-repeat scroll,
+          #0e1117;
+      }
+      .svgwrap svg {
+        display: block;
+        width: 100%;
+        min-width: 600px;
+        height: auto;
+      }
+      .svgwrap svg text {
+        font: 13px system-ui;
+        fill: var(--text);
+      }
+      .svgwrap svg .dim {
+        fill: #aab4c0;
+        font-size: 12.5px;
+      }
+      .svgwrap svg .edge {
+        fill: var(--accent);
+        font-size: 12px;
+      }
+      .svgwrap svg .arrow {
+        stroke: #9fb0c3;
+        stroke-width: 2;
+        fill: none;
+      }
+      .svgwrap svg .arrow.alt {
+        stroke-dasharray: 4 4;
+      }
+      .svgwrap svg .box {
+        fill: #18233a;
+        stroke: #5b8def;
+      }
+      .svgwrap svg .pc {
+        fill: #1c1830;
+        stroke: #bc8cff;
+      }
+      .svgwrap svg .gate {
+        fill: #2a2412;
+        stroke: #e3b341;
+      }
+      .svgwrap svg .ok {
+        fill: #14301f;
+        stroke: #3fb950;
+      }
+      .svgwrap svg .bad {
+        fill: #2a1416;
+        stroke: #f85149;
+      }
+      .cue-x {
+        display: none;
+        margin: 0 0 12px;
+        font: 12px var(--mono);
+        color: var(--warn);
+      }
+      @media (max-width: 700px) {
+        .dive .cue-x {
+          display: block;
+        }
+      }
+      .fig {
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        background: var(--panel);
+        padding: 18px 20px 16px;
+        margin: 0 0 16px;
+      }
+      .fig .stage {
+        background: #0b0f16;
+        border: 1px solid var(--border);
+        border-radius: 11px;
+        padding: 16px 18px;
+        min-height: 190px;
+      }
+      .stage .row {
+        display: flex;
+        justify-content: space-between;
+        gap: 14px;
+        font-family: var(--mono);
+        font-size: 13px;
+        padding: 7px 0;
+        border-bottom: 1px solid var(--border);
+      }
+      .stage .row span:last-child {
+        text-align: right;
+      }
+      @media (max-width: 700px) {
+        .stage .row {
+          flex-direction: column;
+          gap: 2px;
+        }
+        .stage .row span:last-child {
+          text-align: left;
+        }
+      }
+      .fig .lede {
+        font-size: 15.5px;
+        line-height: 1.55;
+        color: var(--text);
+        margin: 14px 0 0;
+        min-height: 72px;
+      }
+      .fig .lede b {
+        color: #fff;
+      }
+      .ctrl {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 9px;
+        margin-top: 13px;
+      }
+      .ctrl button {
+        font-family: var(--mono);
+        font-size: 13px;
+        color: var(--text);
+        background: #0b0f16;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 7px 13px;
+        cursor: pointer;
+      }
+      .ctrl button:hover {
+        border-color: var(--c5);
+        color: #fff;
+      }
+      .ctrl .pos {
+        font-family: var(--mono);
+        font-size: 12.5px;
+        color: var(--muted);
+        margin-left: 4px;
+      }
+      .ctrl .hint {
+        margin-left: auto;
+        font-family: var(--mono);
+        font-size: 11.5px;
+        color: var(--muted);
+      }
+    </style>
+  </head>
+  <body class="og-poster og-poster-dive">
+    <div id="fit">
+      <div
+        class="og-card"
+        data-atom="ai-sync"
+        data-viz-id="poster-card"
+        data-label="ai-sync poster card"
+      >
+        <div class="card-l">
+          <div class="eyebrow"><span class="dot"></span>PERSONAL TOOL + SKILL &middot; AI-SYNC</div>
+          <h1 class="hook">Two machines.<br /><em>Nothing</em> thrown away.</h1>
+          <p class="sub">
+            <b>ai-sync</b> is a tool that keeps a Mac and a Windows PC in step through a private git
+            hub every 30 minutes, never resetting work away, and a skill that reads its log.
+          </p>
+          <div class="chips">
+            <span>stash, rebase, push</span><span>both machines</span
+            ><span>personal tool + skill</span>
+          </div>
+        </div>
+        <div class="mini" data-viz-id="mini-ai-sync" data-label="ai-sync at a glance">
+          <svg
+            viewBox="0 0 440 270"
+            role="img"
+            aria-label="A Mac and a home PC each exchange commits with a private git hub in the middle, both ways, every 30 minutes"
+          >
+            <defs>
+              <marker
+                id="ah-card"
+                viewBox="0 0 10 10"
+                refX="9"
+                refY="5"
+                markerWidth="7"
+                markerHeight="7"
+                orient="auto-start-reverse"
+              >
+                <path d="M0 0L10 5L0 10z" fill="#8aa" />
+              </marker>
+            </defs>
+            <rect
+              x="170"
+              y="20"
+              width="100"
+              height="54"
+              rx="10"
+              fill="#1c1830"
+              stroke="#bc8cff"
+              data-viz-id="mini-hub"
+              data-label="the hub"
+            />
+            <text x="220" y="43" text-anchor="middle">the hub</text>
+            <text x="220" y="60" text-anchor="middle" class="dim">private git, NAS</text>
+            <rect
+              x="20"
+              y="120"
+              width="110"
+              height="56"
+              rx="10"
+              fill="#18233a"
+              stroke="#5b8def"
+              data-viz-id="mini-mac"
+              data-label="the Mac"
+            />
+            <text x="75" y="143" text-anchor="middle">Mac</text>
+            <text x="75" y="160" text-anchor="middle" class="dim">launchd</text>
+            <rect
+              x="310"
+              y="120"
+              width="110"
+              height="56"
+              rx="10"
+              fill="#18233a"
+              stroke="#5b8def"
+              data-viz-id="mini-pc"
+              data-label="the home PC"
+            />
+            <text x="365" y="143" text-anchor="middle">home PC</text>
+            <text x="365" y="160" text-anchor="middle" class="dim">Task Scheduler</text>
+            <path
+              d="M75 120V47H170"
+              stroke="#8aa"
+              stroke-width="1.6"
+              fill="none"
+              marker-start="url(#ah-card)"
+              marker-end="url(#ah-card)"
+            />
+            <path
+              d="M365 120V47H270"
+              stroke="#8aa"
+              stroke-width="1.6"
+              fill="none"
+              marker-start="url(#ah-card)"
+              marker-end="url(#ah-card)"
+            />
+            <text x="220" y="116" text-anchor="middle" class="dim">every 30 min</text>
+            <text x="220" y="136" text-anchor="middle" fill="#3fb950">no reset --hard</text>
+            <rect x="20" y="200" width="400" height="56" rx="8" fill="#0e1117" stroke="#263040" />
+            <text x="34" y="224" font-family="monospace" font-size="12.5" fill="#7ee787">
+              stash &rarr; fetch &rarr; rebase &rarr; push &rarr; pop
+            </text>
+            <text x="34" y="244" class="dim">a conflict backs out and is logged</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- install:start -->
+    <section class="install" data-viz-id="install-strip" data-label="how to install ai-sync">
+      <style>
+        .install {
+          max-width: 820px;
+          margin: 26px auto 0;
+          padding: 12px 16px;
+          border: 1px solid #263040;
+          border-left: 3px solid var(--accent);
+          border-radius: 8px;
+          background: #0f141b;
+          font-family: var(--mono);
+        }
+        .install header {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          font-size: 12px;
+          font-weight: 600;
+          letter-spacing: 0.16em;
+          color: var(--accent);
+        }
+        .install button {
+          font: 12px var(--mono);
+          color: #9aa4b2;
+          background: none;
+          border: 1px solid #2f3846;
+          border-radius: 5px;
+          padding: 1px 8px;
+          cursor: pointer;
+        }
+        .install pre {
+          margin: 8px 0 0;
+          font: 13px/1.6 var(--mono);
+          color: #d7dde6;
+          white-space: pre-wrap;
+          word-break: break-word;
+        }
+        .install .l::before {
+          content: "$ ";
+          color: #5b6573;
+        }
+        .install .c {
+          color: #7ee787;
+        }
+        .install .f {
+          color: #d2a8ff;
+        }
+        .install .r {
+          color: #79c0ff;
+        }
+        .install p {
+          margin: 8px 0 0;
+          font-size: 12.5px;
+          color: #9aa4b2;
+        }
+        .install .why {
+          color: var(--warn);
+        }
+        .install .needs code,
+        .install .needs a {
+          display: inline-block;
+          padding: 0 7px;
+          border: 1px solid #2f3846;
+          border-radius: 5px;
+          color: #cfd6df;
+          text-decoration: none;
+        }
+        .install .needs a.man {
+          border-style: dashed;
+          color: var(--warn);
+        }
+      </style>
+      <header>
+        INSTALL<button
+          type="button"
+          onclick="
+            navigator.clipboard.writeText(this.closest('.install').querySelector('pre').innerText)
+          "
+        >
+          copy
+        </button>
+      </header>
+      <p class="why">
+        the full setup, run in a clone of
+        <a href="https://github.com/RascalTwo/ai-setup">RascalTwo/ai-setup</a>: it needs the ai-sync
+        tool
+      </p>
+      <pre><span class="l"><span class="c">npm</span> ci</span>
+<span class="l"><span class="c">node</span> install.ts <span class="f">--personal</span></span></pre>
+      <p class="needs">needs <code>git</code> <code>node</code></p>
+    </section>
+    <!-- install:end -->
+    <div class="scroll-cue">&darr; scroll</div>
+
+    <article class="dive">
+      <h2 data-beat="why">A mirror that ate three commits</h2>
+      <p>
+        The home PC used to copy the Mac&rsquo;s repos every 30 minutes with
+        <code>git fetch</code> and <code>git reset --hard</code>, under the rule &ldquo;edit on the
+        Mac, never on the PC&rdquo;. But some fixes can only be found and tested on Windows. One run
+        threw away three commits and every uncommitted edit on the PC, and the uncommitted ones
+        could not be recovered. A sync that destroys work on one of the two machines the setup runs
+        on is the wrong default, so <b>ai-sync</b> replaced the mirror with a two-way sync that
+        cannot reset anything.
+      </p>
+      <div class="note">
+        <p>
+          <b>A personal tool and skill.</b> ai-sync (the tool in <code>tools/ai-sync/</code>, the
+          skill in <code>skills/ai-sync/</code>) is published here to show how the problem was
+          solved, but <code>install.ts</code> does not install it by default. Opt in with
+          <code>"personal": true</code> in <code>~/.agents/install.json</code> (or
+          <code>--personal</code> for one run), then schedule the tool by hand.
+        </p>
+      </div>
+
+      <h2 data-beat="using">Read the log first</h2>
+      <p>
+        The <b>skill</b> fires when you ask why a change didn&rsquo;t reach the other machine, about
+        a sync conflict or stashed edits, to read the sync log, or to set the sync up on a new
+        machine. The <b>tool</b> is what the schedule runs; by hand it is
+        <code>node tools/ai-sync/ai-sync.ts</code>, plus <code>--force</code> to re-run
+        <code>install.ts --externals</code> even when nothing moved. Every run appends to
+        <code>~/.agents/state/ai-sync.log</code>:
+      </p>
+      <table>
+        <tr>
+          <th>The log says</th>
+          <th>What happened</th>
+          <th>You do</th>
+        </tr>
+        <tr>
+          <td data-th="The log says"><code>CONFLICT rebasing</code></td>
+          <td data-th="What happened">This machine&rsquo;s commits were left as they were</td>
+          <td data-th="You do">
+            Run the <code>git rebase hub/&lt;branch&gt;</code> the line prints; the next run pushes
+          </td>
+        </tr>
+        <tr>
+          <td data-th="The log says"><code>edits conflict with what came in</code></td>
+          <td data-th="What happened">
+            Tree is at the new commit; your edits wait in <code>stash@{0}</code>
+          </td>
+          <td data-th="You do"><code>git stash pop</code>, then resolve</td>
+        </tr>
+        <tr>
+          <td data-th="The log says"><code>left alone</code></td>
+          <td data-th="What happened">Left alone, by design</td>
+          <td data-th="You do">Finish it or switch back</td>
+        </tr>
+        <tr>
+          <td data-th="The log says"><code>can't reach hub</code></td>
+          <td data-th="What happened">Hub down or tailnet off; nothing changed</td>
+          <td data-th="You do">Nothing, it retries</td>
+        </tr>
+        <tr>
+          <td data-th="The log says">no line at all</td>
+          <td data-th="What happened">The job never started</td>
+          <td data-th="You do">Check the schedule: the commands are below the table</td>
+        </tr>
+      </table>
+      <pre>
+launchctl print gui/$(id -u)/com.rascaltwo.ai-sync   # Mac
+schtasks /query /tn "ai-setup sync" /v                # PC</pre>
+
+      <h2 data-beat="limits">What ai-sync won&rsquo;t do</h2>
+      <ul>
+        <li>
+          It never resets, force-pushes or discards. The price: it will not resolve a conflict for
+          you, and the only alarm is a line in the log.
+        </li>
+        <li>
+          One branch per repo, the one in <code>~/.agents/ai-sync.json</code>. Any other branch
+          checked out, or a rebase, merge or cherry-pick in progress, and the repo is skipped.
+        </li>
+        <li>Only tracked edits are stashed. Untracked files are left where they are.</li>
+        <li>
+          History stays linear, so a commit made on one machine can be rewritten by a rebase before
+          it reaches the hub.
+        </li>
+        <li>The hub is in the path: hub down means no sync, never lost work.</li>
+        <li>
+          Built for two equal machines. If conflicts in the log become routine, the design wants a
+          per-repo owner instead.
+        </li>
+        <li>
+          Not installed unless you opt in as a personal tool and skill, and the installer never
+          schedules it for you.
+        </li>
+      </ul>
+
+      <h2 data-beat="where">Where ai-sync lives</h2>
+      <p>
+        Two parts, the same shape as <code>watch-for</code>. The tool, <code>tools/ai-sync/</code>,
+        holds <code>ai-sync.ts</code> and its test, a launchd plist template with
+        <code>install-mac.sh</code>, <code>windows/*.ps1</code> for the PC, and a
+        <code>README.md</code> for the config and setting up a machine. The skill,
+        <code>skills/ai-sync/SKILL.md</code>, is the log-reading guide and requires the tool. The
+        tool integrates <b>launchd</b> (the <code>com.rascaltwo.ai-sync</code> agent on the Mac),
+        <b>Windows Task Scheduler</b> (the &ldquo;ai-setup sync&rdquo; task on the PC) and
+        <b>git</b> (a <code>hub</code> remote on each synced repo), and requires
+        <code>git</code> and <code>node</code>.
+      </p>
+      <p>
+        The skill owns no state of its own; it reads what the tool writes. State lives in
+        <code>~/.agents/state/ai-sync.log</code> (one stamped line per run, plus one per repo that
+        did something) and <code>~/.agents/state/ai-sync/</code> (the launchd stdout and stderr).
+        The deletion policy is <b>retain</b>: the log is the only notification channel and the
+        record of what was stashed or conflicted, so keep it. The machine-specific config,
+        <code>~/.agents/ai-sync.json</code> (hub address, repos, links), is never in this repo; keep
+        the real file in a private repo and symlink it.
+      </p>
+
+      <h2 data-beat="how">Stash, fetch, compare, rebase, push, pop</h2>
+      <p>
+        One run of the tool walks every repo in the config. For each, <code>ai-sync.ts</code> does
+        the steps below in order, and every exit that is not &ldquo;in step&rdquo; writes a line to
+        the log. Step through one repo:
+      </p>
+      <div class="fig" data-viz-id="sync-stepper" data-label="stepper: one ai-sync run on one repo">
+        <div class="stage" id="stage"></div>
+        <p class="lede" id="lede"></p>
+        <div class="ctrl">
+          <button id="prev" aria-label="previous step">&lsaquo; back</button>
+          <button id="play">&#9654; play</button>
+          <button id="next" aria-label="next step">next &rsaquo;</button>
+          <span class="pos" id="pos"></span>
+          <span class="hint">&larr; &rarr; arrow keys</span>
+        </div>
+      </div>
+      <p>
+        Step 5 is the heart of it. Two ancestry tests decide which of four outcomes a repo gets, and
+        only the rebase can fail:
+      </p>
+      <p class="cue-x">&larr; the diagram scrolls sideways &rarr;</p>
+      <div class="svgwrap">
+        <svg
+          viewBox="0 0 800 420"
+          role="img"
+          aria-label="Decision ladder: if theirs is inside HEAD, in step or push; if HEAD is inside theirs, fast-forward; otherwise rebase, which either pushes or aborts with a logged conflict. All of it wrapped in a stash and apply."
+        >
+          <defs>
+            <marker
+              id="ah"
+              viewBox="0 0 10 10"
+              refX="9"
+              refY="5"
+              markerWidth="7"
+              markerHeight="7"
+              orient="auto-start-reverse"
+            >
+              <path d="M0 0L10 5L0 10z" fill="#8aa" />
+            </marker>
+          </defs>
+          <rect
+            class="box"
+            x="14"
+            y="20"
+            width="270"
+            height="54"
+            rx="8"
+            data-viz-id="q1"
+            data-label="theirs inside HEAD"
+          />
+          <text x="26" y="43">1 theirs already inside HEAD?</text>
+          <text x="26" y="62" class="dim">merge-base --is-ancestor theirs HEAD</text>
+          <rect
+            class="box"
+            x="14"
+            y="110"
+            width="270"
+            height="54"
+            rx="8"
+            data-viz-id="q2"
+            data-label="HEAD inside theirs"
+          />
+          <text x="26" y="133">2 HEAD already inside theirs?</text>
+          <text x="26" y="152" class="dim">merge-base --is-ancestor HEAD theirs</text>
+          <rect
+            class="gate"
+            x="14"
+            y="200"
+            width="270"
+            height="54"
+            rx="8"
+            data-viz-id="q3"
+            data-label="rebase"
+          />
+          <text x="26" y="223">3 diverged: rebase onto theirs</text>
+          <text x="26" y="242" class="dim">git rebase --quiet theirs</text>
+          <rect
+            class="ok"
+            x="440"
+            y="20"
+            width="346"
+            height="54"
+            rx="8"
+            data-viz-id="o1"
+            data-label="in step or pushed"
+          />
+          <text x="452" y="43">in step, or ahead</text>
+          <text x="452" y="62" class="dim">ahead: push HEAD:&lt;branch&gt; to the hub</text>
+          <rect
+            class="ok"
+            x="440"
+            y="110"
+            width="346"
+            height="54"
+            rx="8"
+            data-viz-id="o2"
+            data-label="pulled"
+          />
+          <text x="452" y="133">fast-forward: pulled</text>
+          <text x="452" y="152" class="dim">merge --ff-only, no new commits made</text>
+          <rect
+            class="ok"
+            x="440"
+            y="200"
+            width="346"
+            height="54"
+            rx="8"
+            data-viz-id="o3"
+            data-label="pulled and pushed"
+          />
+          <text x="452" y="223">rebased: pulled and pushed</text>
+          <text x="452" y="242" class="dim">our commits replayed on theirs, then pushed</text>
+          <rect
+            class="bad"
+            x="440"
+            y="290"
+            width="346"
+            height="54"
+            rx="8"
+            data-viz-id="o4"
+            data-label="conflict"
+          />
+          <text x="452" y="313">conflict: nothing changed here</text>
+          <text x="452" y="332" class="dim">rebase --abort, log CONFLICT and the command</text>
+          <path
+            class="arrow"
+            marker-end="url(#ah)"
+            d="M284 47H440M284 137H440M284 227H440M149 74V110M149 164V200M149 254V317H440"
+          />
+          <text class="edge" x="362" y="41" text-anchor="middle">yes</text>
+          <text class="edge" x="362" y="131" text-anchor="middle">yes</text>
+          <text class="edge" x="362" y="221" text-anchor="middle">rebase ok</text>
+          <text class="edge" x="160" y="96">no</text>
+          <text class="edge" x="160" y="186">no</text>
+          <text class="edge" x="300" y="311" text-anchor="middle">rebase fails</text>
+          <rect
+            class="gate"
+            x="14"
+            y="364"
+            width="772"
+            height="46"
+            rx="8"
+            stroke-dasharray="5 4"
+            data-viz-id="wrap"
+            data-label="stash wrapper"
+          />
+          <text x="26" y="384">around all of it: stash tracked edits first, stash apply after</text>
+          <text x="26" y="402" class="dim">
+            a clash leaves the tree at the new commit and the edits in stash@{0}, never reset away
+          </text>
+        </svg>
+      </div>
+      <p>
+        The test suite (<code>node --test tools/ai-sync/ai-sync.test.ts</code>) runs each outcome
+        against real throwaway git repos: a bare hub and two clones, so the rebase, the conflict and
+        the stash clash are exercised for real, not mocked.
+      </p>
+    </article>
+
+    <script type="module" src="/_kit/poster.js"></script>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

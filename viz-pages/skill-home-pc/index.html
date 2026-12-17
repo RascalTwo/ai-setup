@@ -1,0 +1,793 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>home-pc — the other machine, one ssh away</title>
+    <meta name="viz:uid" content="v-8e1f5c1f033e" />
+    <meta name="viz:posture" content="local" />
+    <meta name="viz:listed" content="unlisted" />
+    <meta name="viz:title" content="home-pc" />
+    <meta
+      name="viz:description"
+      content="Runs commands on, inspects and copies files to and from the home Windows desktop over Tailscale SSH, with the shell traps written down. A personal skill."
+    />
+    <meta name="viz:card" content="self" />
+    <meta name="viz:page-kind" content="poster-dive" />
+    <link rel="stylesheet" href="/_kit/viz-kit.css" />
+    <link rel="stylesheet" href="/_kit/viz-og.css" />
+    <link rel="stylesheet" href="/_kit/poster.css" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: var(--bg);
+      }
+      body {
+        overflow-x: hidden;
+      }
+      .og-card::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border: 1px solid var(--border);
+        pointer-events: none;
+      }
+      .scroll-cue {
+        text-align: center;
+        color: var(--muted);
+        font-family: var(--mono);
+        font-size: 12px;
+        padding: 18px 0 0;
+      }
+      .dive {
+        max-width: 820px;
+        margin: 0 auto;
+        padding: 26px 28px 90px;
+      }
+      .dive h2 {
+        font-size: 12.5px;
+        text-transform: uppercase;
+        letter-spacing: 0.16em;
+        color: var(--accent);
+        margin: 34px 0 10px;
+      }
+      .dive h2:first-of-type {
+        margin-top: 18px;
+      }
+      .dive p {
+        font-size: 16.5px;
+        line-height: 1.65;
+        color: var(--text);
+        margin: 0 0 14px;
+      }
+      .dive li {
+        font-size: 16px;
+        line-height: 1.6;
+        margin-bottom: 9px;
+      }
+      .dive code,
+      .dive pre {
+        font-family: var(--mono);
+        font-size: 14px;
+      }
+      .dive pre {
+        background:
+          linear-gradient(to right, #0e1117 30%, transparent) 0 0 / 28px 100% no-repeat local,
+          linear-gradient(to left, #0e1117 30%, transparent) 100% 0 / 28px 100% no-repeat local,
+          radial-gradient(farthest-side at 0 50%, rgba(255, 255, 255, 0.22), transparent) 0 0 / 12px
+            100% no-repeat scroll,
+          radial-gradient(farthest-side at 100% 50%, rgba(255, 255, 255, 0.22), transparent) 100%
+            0 / 12px 100% no-repeat scroll,
+          #0e1117;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 10px 12px;
+        overflow-x: auto;
+        white-space: pre;
+      }
+      .dive td code {
+        overflow-wrap: break-word;
+      }
+      @media (max-width: 700px) {
+        .dive pre {
+          white-space: pre-wrap;
+          overflow-wrap: anywhere;
+        }
+        .dive table,
+        .dive tbody,
+        .dive tr,
+        .dive td {
+          display: block;
+        }
+        .dive tr:has(th) {
+          display: none;
+        }
+        .dive tr {
+          border-bottom: 1px solid var(--border);
+          padding: 8px 0;
+        }
+        .dive td {
+          border: 0;
+          padding: 3px 0;
+        }
+        .dive td::before {
+          content: attr(data-th);
+          display: block;
+          font-size: 11.5px;
+          letter-spacing: 0.08em;
+          text-transform: uppercase;
+          color: var(--muted);
+        }
+      }
+      .dive table {
+        border-collapse: collapse;
+        width: 100%;
+        margin: 4px 0 14px;
+        font-size: 15px;
+      }
+      .dive th,
+      .dive td {
+        text-align: left;
+        padding: 6px 10px;
+        border-bottom: 1px solid var(--border);
+        vertical-align: top;
+      }
+      .dive th {
+        color: var(--muted);
+        font-weight: 600;
+        font-size: 12.5px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+      .note {
+        border: 1px solid var(--border);
+        border-left: 3px solid var(--warn);
+        border-radius: 8px;
+        background: #0f141b;
+        padding: 10px 14px;
+        margin: 0 0 16px;
+      }
+      .note p {
+        font-size: 15px;
+        margin: 0;
+      }
+      .og-card {
+        padding: 54px 60px;
+        gap: 44px;
+        align-items: center;
+        box-sizing: border-box;
+      }
+      .card-l {
+        flex: 1.15;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 16px;
+      }
+      .mini {
+        flex: 1;
+        background: #0d1320;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 18px 20px;
+        display: grid;
+        gap: 12px;
+      }
+      .mini svg {
+        display: block;
+        width: 100%;
+      }
+      .mini text {
+        font: 13px system-ui;
+        fill: var(--text);
+      }
+      .mini .dim {
+        fill: var(--muted);
+        font-size: 12px;
+      }
+      .chips {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .chips span {
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        padding: 5px 14px;
+        font-size: 15px;
+        color: var(--muted);
+      }
+      .hook {
+        font-size: 64px;
+        line-height: 1.04;
+        margin: 0;
+        letter-spacing: -0.02em;
+      }
+      .hook em {
+        color: var(--accent);
+        font-style: normal;
+      }
+      .svgwrap {
+        margin: 18px 0 8px;
+        overflow-x: auto;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background:
+          linear-gradient(to right, #0e1117 30%, transparent) 0 0 / 36px 100% no-repeat local,
+          linear-gradient(to left, #0e1117 30%, transparent) 100% 0 / 36px 100% no-repeat local,
+          radial-gradient(farthest-side at 0 50%, rgba(255, 255, 255, 0.28), transparent) 0 0 / 14px
+            100% no-repeat scroll,
+          radial-gradient(farthest-side at 100% 50%, rgba(255, 255, 255, 0.28), transparent) 100%
+            0 / 14px 100% no-repeat scroll,
+          #0e1117;
+      }
+      .svgwrap svg {
+        display: block;
+        width: 100%;
+        min-width: 600px;
+        height: auto;
+      }
+      .svgwrap svg text {
+        font: 13px system-ui;
+        fill: var(--text);
+      }
+      .svgwrap svg .dim {
+        fill: #aab4c0;
+        font-size: 12.5px;
+      }
+      .svgwrap svg .edge {
+        fill: var(--accent);
+        font-size: 12px;
+      }
+      .svgwrap svg .arrow {
+        stroke: #9fb0c3;
+        stroke-width: 2;
+        fill: none;
+      }
+      .svgwrap svg .arrow.alt {
+        stroke-dasharray: 4 4;
+      }
+      .svgwrap svg .box {
+        fill: #18233a;
+        stroke: #5b8def;
+      }
+      .svgwrap svg .pc {
+        fill: #1c1830;
+        stroke: #bc8cff;
+      }
+      .svgwrap svg .gate {
+        fill: #2a2412;
+        stroke: #e3b341;
+      }
+      .svgwrap svg .ok {
+        fill: #14301f;
+        stroke: #3fb950;
+      }
+      .svgwrap svg .bad {
+        fill: #2a1416;
+        stroke: #f85149;
+      }
+      .cue-x {
+        display: none;
+        margin: 0 0 12px;
+        font: 12px var(--mono);
+        color: var(--warn);
+      }
+      @media (max-width: 700px) {
+        .dive .cue-x {
+          display: block;
+        }
+      }
+      .fig {
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        background: var(--panel);
+        padding: 18px 20px 16px;
+        margin: 0 0 16px;
+      }
+      .fig .stage {
+        background: #0b0f16;
+        border: 1px solid var(--border);
+        border-radius: 11px;
+        padding: 16px 18px;
+        min-height: 190px;
+      }
+      .stage .row {
+        display: flex;
+        justify-content: space-between;
+        gap: 14px;
+        font-family: var(--mono);
+        font-size: 13px;
+        padding: 7px 0;
+        border-bottom: 1px solid var(--border);
+      }
+      .stage .row span:last-child {
+        text-align: right;
+      }
+      @media (max-width: 700px) {
+        .stage .row {
+          flex-direction: column;
+          gap: 2px;
+        }
+        .stage .row span:last-child {
+          text-align: left;
+        }
+      }
+      .fig .lede {
+        font-size: 15.5px;
+        line-height: 1.55;
+        color: var(--text);
+        margin: 14px 0 0;
+        min-height: 72px;
+      }
+      .fig .lede b {
+        color: #fff;
+      }
+      .ctrl {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 9px;
+        margin-top: 13px;
+      }
+      .ctrl button {
+        font-family: var(--mono);
+        font-size: 13px;
+        color: var(--text);
+        background: #0b0f16;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 7px 13px;
+        cursor: pointer;
+      }
+      .ctrl button:hover {
+        border-color: var(--c5);
+        color: #fff;
+      }
+      .ctrl .pos {
+        font-family: var(--mono);
+        font-size: 12.5px;
+        color: var(--muted);
+        margin-left: 4px;
+      }
+      .ctrl .hint {
+        margin-left: auto;
+        font-family: var(--mono);
+        font-size: 11.5px;
+        color: var(--muted);
+      }
+    </style>
+  </head>
+  <body class="og-poster og-poster-dive">
+    <div id="fit">
+      <div
+        class="og-card"
+        data-atom="home-pc"
+        data-viz-id="poster-card"
+        data-label="home-pc poster card"
+      >
+        <div class="card-l">
+          <div class="eyebrow"><span class="dot"></span>PERSONAL SKILL &middot; HOME-PC</div>
+          <h1 class="hook">The other<br />machine, <em>one ssh</em> away.</h1>
+          <p class="sub">
+            <b>home-pc</b> runs commands on, inspects, and moves files to and from the home Windows
+            desktop over Tailscale SSH.
+          </p>
+          <div class="chips">
+            <span>ssh + scp</span><span>over Tailscale</span><span>personal skill</span>
+          </div>
+        </div>
+        <div class="mini" data-viz-id="mini-home-pc" data-label="home-pc at a glance">
+          <svg
+            viewBox="0 0 440 270"
+            role="img"
+            aria-label="The Mac reaches the home Windows PC through an encrypted Tailscale tunnel with an ssh command"
+          >
+            <defs>
+              <marker
+                id="ah-card"
+                viewBox="0 0 10 10"
+                refX="9"
+                refY="5"
+                markerWidth="7"
+                markerHeight="7"
+                orient="auto-start-reverse"
+              >
+                <path d="M0 0L10 5L0 10z" fill="#8aa" />
+              </marker>
+            </defs>
+            <text x="220" y="26" text-anchor="middle" class="dim">encrypted, from any network</text>
+            <rect
+              x="20"
+              y="60"
+              width="110"
+              height="60"
+              rx="10"
+              fill="#18233a"
+              stroke="#5b8def"
+              data-viz-id="mini-mac"
+              data-label="the Mac"
+            />
+            <text x="75" y="86" text-anchor="middle">Mac</text>
+            <text x="75" y="104" text-anchor="middle" class="dim">your shell</text>
+            <ellipse
+              cx="220"
+              cy="90"
+              rx="52"
+              ry="34"
+              fill="#14301f"
+              stroke="#3fb950"
+              data-viz-id="mini-tailnet"
+              data-label="the tailnet"
+            />
+            <text x="220" y="94" text-anchor="middle">tailnet</text>
+            <rect
+              x="310"
+              y="60"
+              width="110"
+              height="60"
+              rx="10"
+              fill="#1c1830"
+              stroke="#bc8cff"
+              data-viz-id="mini-pc"
+              data-label="the home PC"
+            />
+            <text x="365" y="86" text-anchor="middle">home PC</text>
+            <text x="365" y="104" text-anchor="middle" class="dim">Windows, GPU</text>
+            <path
+              d="M130 90H166M274 90H310"
+              stroke="#8aa"
+              stroke-width="1.6"
+              fill="none"
+              marker-end="url(#ah-card)"
+            />
+            <rect x="20" y="152" width="400" height="104" rx="8" fill="#0e1117" stroke="#263040" />
+            <text x="34" y="178" font-family="monospace" font-size="12.5" fill="#7ee787">
+              ssh &lt;alias&gt; 'hostname'
+            </text>
+            <text x="34" y="198" class="dim">runs in cmd.exe on the PC, no prompt</text>
+            <text x="34" y="224" font-family="monospace" font-size="12.5" fill="#7ee787">
+              scp ./a.txt &lt;alias&gt;:'C:/Users/&lt;user&gt;/'
+            </text>
+            <text x="34" y="244" class="dim">forward slashes work</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- install:start -->
+    <section class="install" data-viz-id="install-strip" data-label="how to install home-pc">
+      <style>
+        .install {
+          max-width: 820px;
+          margin: 26px auto 0;
+          padding: 12px 16px;
+          border: 1px solid #263040;
+          border-left: 3px solid var(--accent);
+          border-radius: 8px;
+          background: #0f141b;
+          font-family: var(--mono);
+        }
+        .install header {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          font-size: 12px;
+          font-weight: 600;
+          letter-spacing: 0.16em;
+          color: var(--accent);
+        }
+        .install button {
+          font: 12px var(--mono);
+          color: #9aa4b2;
+          background: none;
+          border: 1px solid #2f3846;
+          border-radius: 5px;
+          padding: 1px 8px;
+          cursor: pointer;
+        }
+        .install pre {
+          margin: 8px 0 0;
+          font: 13px/1.6 var(--mono);
+          color: #d7dde6;
+          white-space: pre-wrap;
+          word-break: break-word;
+        }
+        .install .l::before {
+          content: "$ ";
+          color: #5b6573;
+        }
+        .install .c {
+          color: #7ee787;
+        }
+        .install .f {
+          color: #d2a8ff;
+        }
+        .install .r {
+          color: #79c0ff;
+        }
+        .install p {
+          margin: 8px 0 0;
+          font-size: 12.5px;
+          color: #9aa4b2;
+        }
+        .install .why {
+          color: var(--warn);
+        }
+        .install .needs code,
+        .install .needs a {
+          display: inline-block;
+          padding: 0 7px;
+          border: 1px solid #2f3846;
+          border-radius: 5px;
+          color: #cfd6df;
+          text-decoration: none;
+        }
+        .install .needs a.man {
+          border-style: dashed;
+          color: var(--warn);
+        }
+      </style>
+      <header>
+        INSTALL<button
+          type="button"
+          onclick="
+            navigator.clipboard.writeText(this.closest('.install').querySelector('pre').innerText)
+          "
+        >
+          copy
+        </button>
+      </header>
+      <pre><span class="l"><span class="c">npx</span> skills add <span class="r">RascalTwo/ai-setup</span> <span class="f">-g</span> <span class="f">-s</span> home-pc</span></pre>
+      <p class="needs">needs <code>ssh</code> <code>scp</code> <code>tailscale</code></p>
+    </section>
+    <!-- install:end -->
+    <div class="scroll-cue">&darr; scroll</div>
+
+    <article class="dive">
+      <h2 data-beat="why">Every session rediscovered the connection</h2>
+      <p>
+        The home PC has the files and the GPU, and it is reachable, but each new session started
+        from nothing: guess a hostname, try the home LAN, send <code>echo hi; hostname</code> and
+        watch <code>cmd.exe</code> print it back literally, or spend an hour debugging SSH when the
+        PC was simply asleep. <b>home-pc</b> writes down what already works (one alias, key auth,
+        Tailscale) and the traps in front of it, so the connection is used rather than re-derived.
+      </p>
+      <div class="note">
+        <p>
+          <b>A personal skill.</b> It is published here to show the pattern, but it describes one
+          person&rsquo;s machine, so <code>install.ts</code> does not link it by default. Opt in
+          with <code>"personal": true</code> in <code>~/.agents/install.json</code> (or
+          <code>--personal</code> for one run).
+        </p>
+      </div>
+
+      <h2 data-beat="using">Say &ldquo;on my PC&rdquo;</h2>
+      <p>
+        It fires on &ldquo;on my PC&rdquo;, &ldquo;my home PC&rdquo;, &ldquo;my desktop&rdquo;,
+        &ldquo;my gaming PC&rdquo;, &ldquo;the Windows box&rdquo;, &ldquo;homepc&rdquo; (spoken
+        &ldquo;home peace&rdquo;), anything that needs that machine&rsquo;s files or GPU, or when
+        the ssh alias stops answering. The agent reads the home PC&rsquo;s machine note in
+        basic-memory first for the machine&rsquo;s facts, then uses one of three shapes:
+      </p>
+      <pre>
+ssh &lt;alias&gt; 'ipconfig'
+ssh &lt;alias&gt; 'powershell -NoProfile -c "Get-ChildItem $env:USERPROFILE -Name"'
+scp ./local.txt &lt;alias&gt;:'C:/Users/&lt;user&gt;/Desktop/'</pre>
+
+      <h2 data-beat="limits">What home-pc won&rsquo;t do</h2>
+      <ul>
+        <li>
+          It cannot wake a sleeping or powered-off PC. If <code>tailscale status</code> shows the
+          node offline, the skill says so and stops instead of debugging SSH.
+        </li>
+        <li>
+          The SSH session carries no user credentials, so network shares and mapped drives are out
+          of reach. Local disk is fine.
+        </li>
+        <li>
+          Background jobs die when the ssh call returns, and WSL shuts down once nothing holds it.
+          Anything long needs a Scheduled Task, with a log file you check twice to see it grow.
+        </li>
+        <li>
+          An admin user&rsquo;s session is already elevated, so there is no UAC step and destructive
+          commands succeed.
+        </li>
+        <li>
+          Nested quoting breaks. Past one level it writes a <code>.ps1</code> locally and copies it
+          over rather than fighting.
+        </li>
+        <li>It does not guess. With no machine note it asks for the alias and user.</li>
+        <li>Not installed unless you opt in as a personal skill.</li>
+      </ul>
+
+      <h2 data-beat="where">Where home-pc lives</h2>
+      <p>
+        Skill <code>skills/home-pc/SKILL.md</code>, with no scripts: it is instructions only. It
+        integrates <b>Tailscale</b>, the tailnet both machines sit on, and requires
+        <code>ssh</code>, <code>scp</code> and <code>tailscale</code>. The machine facts (SSH alias,
+        tailnet name and address, Windows user, home directory, shell) live outside this public repo
+        in the home PC&rsquo;s machine note in basic-memory, and the alias itself in
+        <code>~/.ssh/config</code>. The skill keeps no state of its own, so there is nothing of its
+        to delete.
+      </p>
+
+      <h2 data-beat="how">Look, connect, pick the shell, run</h2>
+      <p>
+        What the model is told to do, in order, for one request. Step through it, then see the same
+        path as a picture.
+      </p>
+      <div class="fig" data-viz-id="pc-stepper" data-label="stepper: one home-pc request">
+        <div class="stage" id="stage"></div>
+        <p class="lede" id="lede"></p>
+        <div class="ctrl">
+          <button id="prev" aria-label="previous step">&lsaquo; back</button>
+          <button id="play">&#9654; play</button>
+          <button id="next" aria-label="next step">next &rsaquo;</button>
+          <span class="pos" id="pos"></span>
+          <span class="hint">&larr; &rarr; arrow keys</span>
+        </div>
+      </div>
+      <p class="cue-x">&larr; the diagram scrolls sideways &rarr;</p>
+      <div class="svgwrap">
+        <svg
+          viewBox="0 0 800 330"
+          role="img"
+          aria-label="Path of one command: Mac shell, ssh, Tailscale tunnel, OpenSSH server, then cmd.exe or powershell, with a scheduled task for jobs that must outlive the session"
+        >
+          <defs>
+            <marker
+              id="ah"
+              viewBox="0 0 10 10"
+              refX="9"
+              refY="5"
+              markerWidth="7"
+              markerHeight="7"
+              orient="auto-start-reverse"
+            >
+              <path d="M0 0L10 5L0 10z" fill="#8aa" />
+            </marker>
+          </defs>
+          <rect
+            class="box"
+            x="14"
+            y="24"
+            width="170"
+            height="56"
+            rx="8"
+            data-viz-id="n-mac"
+            data-label="Mac shell"
+          />
+          <text x="26" y="47">1 Mac shell</text>
+          <text x="26" y="66" class="dim">reads the facts file</text>
+          <rect
+            class="box"
+            x="212"
+            y="24"
+            width="170"
+            height="56"
+            rx="8"
+            data-viz-id="n-ssh"
+            data-label="ssh client"
+          />
+          <text x="224" y="47">2 ssh &lt;alias&gt;</text>
+          <text x="224" y="66" class="dim">key auth, no prompt</text>
+          <rect
+            class="ok"
+            x="410"
+            y="24"
+            width="170"
+            height="56"
+            rx="8"
+            data-viz-id="n-ts"
+            data-label="Tailscale tunnel"
+          />
+          <text x="422" y="47">3 Tailscale tunnel</text>
+          <text x="422" y="66" class="dim">any network, not LAN</text>
+          <rect
+            class="pc"
+            x="608"
+            y="24"
+            width="170"
+            height="56"
+            rx="8"
+            data-viz-id="n-sshd"
+            data-label="OpenSSH server"
+          />
+          <text x="620" y="47">4 OpenSSH server</text>
+          <text x="620" y="66" class="dim">on the Windows PC</text>
+          <rect
+            class="gate"
+            x="14"
+            y="130"
+            width="170"
+            height="56"
+            rx="8"
+            data-viz-id="n-facts"
+            data-label="facts file"
+          />
+          <text x="26" y="153">basic-memory: PC note</text>
+          <text x="26" y="172" class="dim">alias, user, shell</text>
+          <rect
+            class="gate"
+            x="212"
+            y="130"
+            width="170"
+            height="56"
+            rx="8"
+            data-viz-id="n-status"
+            data-label="tailscale status"
+          />
+          <text x="224" y="153">tailscale status</text>
+          <text x="224" y="172" class="dim">offline = PC is off</text>
+          <rect
+            class="pc"
+            x="410"
+            y="130"
+            width="170"
+            height="56"
+            rx="8"
+            data-viz-id="n-ps"
+            data-label="PowerShell"
+          />
+          <text x="422" y="153">powershell.exe 5.1</text>
+          <text x="422" y="172" class="dim">-NoProfile -c &quot;...&quot;</text>
+          <rect
+            class="pc"
+            x="608"
+            y="130"
+            width="170"
+            height="56"
+            rx="8"
+            data-viz-id="n-cmd"
+            data-label="cmd.exe"
+          />
+          <text x="620" y="153">cmd.exe</text>
+          <text x="620" y="172" class="dim">default shell: &amp;&amp;, no ;</text>
+          <rect
+            class="ok"
+            x="410"
+            y="236"
+            width="170"
+            height="56"
+            rx="8"
+            data-viz-id="n-task"
+            data-label="Scheduled Task"
+          />
+          <text x="422" y="259">Scheduled Task</text>
+          <text x="422" y="278" class="dim">schtasks /create, /run</text>
+          <rect
+            class="bad"
+            x="608"
+            y="236"
+            width="170"
+            height="56"
+            rx="8"
+            data-viz-id="n-kill"
+            data-label="session close"
+          />
+          <text x="620" y="259">ssh call ends</text>
+          <text x="620" y="278" class="dim">child processes killed</text>
+          <path
+            class="arrow"
+            marker-end="url(#ah)"
+            d="M184 52H212M382 52H410M580 52H608M693 80V130M99 130V80M297 130V80M608 158H580M693 186V236"
+          />
+          <path class="arrow alt" marker-end="url(#ah)" d="M495 186V236" />
+          <text x="14" y="262" class="dim">solid: every command</text>
+          <text x="14" y="280" class="dim">dashed: only a job that must outlive the call</text>
+          <text x="14" y="298" class="dim">red: what closing the session takes with it</text>
+        </svg>
+      </div>
+      <p>
+        The branch that matters is the bottom right: whatever the ssh session started dies with it,
+        so a long job is handed to the Scheduled Task service, which owns the process, and the agent
+        polls a log file rather than the connection.
+      </p>
+    </article>
+
+    <script type="module" src="/_kit/poster.js"></script>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

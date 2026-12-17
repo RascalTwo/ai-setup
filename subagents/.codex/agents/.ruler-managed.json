@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "paths": [
+    "code-reviewer.toml",
+    "docs-currency-reviewer.toml",
+    "fidelity-reviewer.toml",
+    "qa-validator.toml",
+    "reuse-reviewer.toml",
+    "security-reviewer.toml",
+    "test-reviewer.toml"
+  ]
+}

@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>json-capture — capture first, then parse</title>
+    <meta name="viz:uid" content="v-4be460b2c539" />
+    <meta name="viz:posture" content="public" />
+    <meta name="viz:listed" content="listed" />
+    <meta name="viz:title" content="json-capture" />
+    <meta
+      name="viz:description"
+      content="json-capture is a Claude Code PreToolUse hook: it refuses piping a command straight into json.load, so an error page or login message is never lost behind a parse error."
+    />
+    <meta name="viz:card" content="self" />
+    <meta name="viz:page-kind" content="poster-dive" />
+    <link rel="stylesheet" href="/_kit/viz-kit.css" />
+    <link rel="stylesheet" href="/_kit/poster.css" />
+    <style>
+      /* Card + dive. transform:scale() does not shrink the layout box, so poster.css
+     collapses #fit's height off the same --s. */
+      :root {
+        --s: 1;
+        --gone: #5a6474;
+        --kept: var(--c5);
+        --ask: var(--c4);
+      }
+      html,
+      body {
+        margin: 0;
+        background: var(--bg);
+      }
+      body {
+        overflow-x: hidden;
+      }
+
+      /* ── the card ── */
+      .og-card {
+        background:
+          radial-gradient(
+            820px 480px at 92% -12%,
+            color-mix(in srgb, var(--c5) 16%, transparent),
+            transparent 60%
+          ),
+          radial-gradient(
+            760px 460px at -6% 112%,
+            color-mix(in srgb, var(--c4) 13%, transparent),
+            transparent 60%
+          ),
+          linear-gradient(160deg, #0b0f16, #0d1117 60%);
+        color: var(--text);
+        font-family: var(--sans);
+        display: grid;
+        grid-template-columns: 1fr 560px;
+        gap: 32px;
+        align-items: center;
+        padding: 46px 48px;
+      }
+      .og-card::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border: 1px solid var(--border);
+        pointer-events: none;
+      }
+      .eyebrow {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-family: var(--mono);
+        font-size: 13.5px;
+        letter-spacing: 0.14em;
+        color: var(--c5);
+        margin-bottom: 16px;
+      }
+      .eyebrow .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--c5);
+        box-shadow: 0 0 0 5px color-mix(in srgb, var(--c5) 22%, transparent);
+      }
+      h1.hook {
+        font-size: 46px;
+        line-height: 1.06;
+        margin: 0 0 16px;
+        letter-spacing: -1.3px;
+        font-weight: 700;
+      }
+      h1.hook em {
+        font-style: normal;
+        color: var(--c4);
+      }
+      p.sub {
+        font-size: 17px;
+        line-height: 1.45;
+        color: var(--muted);
+        margin: 0 0 14px;
+      }
+      p.sub b {
+        color: var(--text);
+        font-weight: 600;
+      }
+      .not {
+        font-size: 13.5px;
+        line-height: 1.5;
+        color: var(--muted);
+        margin: 0 0 16px;
+        font-family: var(--mono);
+        border-left: 2px solid var(--border);
+        padding-left: 12px;
+      }
+      .not b {
+        color: var(--text);
+      }
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-family: var(--mono);
+        font-size: 12.5px;
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-left: 3px solid var(--c5);
+        border-radius: 9px;
+        padding: 9px 13px;
+        color: var(--text);
+      }
+
+      /* ── the proof slot: a week's tank, and the part nobody can account for ── */
+      .rig {
+        background: color-mix(in srgb, var(--panel) 88%, transparent);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 16px 18px 17px;
+        font-family: var(--mono);
+      }
+      .rig .cap {
+        display: flex;
+        justify-content: space-between;
+        font-size: 10.5px;
+        letter-spacing: 0.13em;
+        color: var(--c5);
+        margin-bottom: 13px;
+      }
+      .rig .cap span:last-child {
+        color: var(--faint);
+      }
+
+      /* ── dive ── */
+      .scroll-cue {
+        text-align: center;
+        color: var(--muted);
+        font-family: var(--mono);
+        font-size: 12px;
+        letter-spacing: 0.16em;
+        padding-top: 30px;
+      }
+      .dive {
+        max-width: 820px;
+        margin: 0 auto;
+        padding: 26px 28px 90px;
+      }
+      .dive h2 {
+        font-size: 12.5px;
+        text-transform: uppercase;
+        letter-spacing: 0.16em;
+        color: var(--c5);
+        margin: 40px 0 12px;
+        font-family: var(--mono);
+      }
+      .dive h2:first-of-type {
+        margin-top: 18px;
+      }
+      .dive h3 {
+        font-size: 17px;
+        color: #fff;
+        margin: 26px 0 10px;
+        font-weight: 600;
+      }
+      .dive p {
+        font-size: 16.5px;
+        line-height: 1.65;
+        color: var(--text);
+        margin: 0 0 14px;
+      }
+      .dive p.m {
+        color: var(--muted);
+      }
+      .dive ul,
+      .dive ol {
+        margin: 0 0 14px;
+        padding-left: 20px;
+      }
+      .dive li {
+        font-size: 16px;
+        line-height: 1.6;
+        margin-bottom: 9px;
+      }
+      .dive b {
+        color: #fff;
+      }
+      .dive code {
+        font-family: var(--mono);
+        font-size: 0.9em;
+        color: var(--c4);
+      }
+      .dive table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 0 0 16px;
+      }
+      .dive table td {
+        border-top: 1px solid var(--border);
+        padding: 11px 0;
+        font-size: 15px;
+        line-height: 1.55;
+        vertical-align: top;
+        color: var(--text);
+      }
+      .dive table.where td:first-child {
+        width: 150px;
+        color: var(--muted);
+        font-family: var(--mono);
+        font-size: 12.5px;
+        letter-spacing: 0.05em;
+        padding-right: 16px;
+      }
+      .fig {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 18px;
+        margin: 0 0 18px;
+      }
+      .fig figcaption {
+        font-family: var(--mono);
+        font-size: 11.5px;
+        color: var(--faint);
+        letter-spacing: 0.06em;
+        margin-top: 12px;
+        line-height: 1.5;
+      }
+      .pre {
+        background: #0b0f16;
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        padding: 12px 14px;
+        font-family: var(--mono);
+        font-size: 12.5px;
+        line-height: 1.6;
+        color: var(--muted);
+        overflow-x: auto;
+        margin: 0 0 16px;
+      }
+      .pre b {
+        color: var(--c5);
+        font-weight: 400;
+      }
+      .pre em {
+        font-style: normal;
+        color: var(--c4);
+      }
+      .steps {
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+        margin-top: 14px;
+      }
+      .step {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 19px;
+      }
+      .step .k {
+        flex: 0 0 34px;
+        height: 34px;
+        border-radius: 8px;
+        display: grid;
+        place-items: center;
+        font-weight: 700;
+      }
+      .step.you .k {
+        background: var(--c4);
+        color: #0d1117;
+      }
+      .step.bot .k {
+        background: var(--accent);
+        color: #0d1117;
+      }
+      .step .v b {
+        color: var(--text);
+      }
+      .step .v {
+        color: var(--muted);
+      }
+      .say {
+        font-family: var(--mono, monospace);
+        color: var(--c5);
+      }
+    </style>
+  </head>
+  <body class="og-poster og-poster-dive">
+    <div id="fit">
+      <div
+        class="og-card"
+        data-atom="json-capture"
+        data-viz-id="poster-card"
+        data-label="json-capture poster card"
+      >
+        <div>
+          <div class="eyebrow"><span class="dot"></span>OWNED TOOL · CLAUDE CODE HOOK</div>
+          <h1 class="hook">Capture first,<br /><em>then parse.</em></h1>
+          <p class="sub">
+            An agent pipes <b>curl</b> straight into <b>json.load</b>; the server says "not logged
+            in"; Python crashes and the message is gone. <b>json-capture</b> refuses that one shape.
+          </p>
+          <p class="not">
+            Every other pipe runs untouched. Nothing is added to the always-loaded rules.
+          </p>
+          <div class="chip">Bash call → producer | json.load? → deny with the capture form</div>
+        </div>
+        <div class="rig" data-viz-id="the-loop" data-label="one Bash call">
+          <div class="cap"><span>ONE BASH CALL</span><span>JSON-CAPTURE</span></div>
+          <div class="steps">
+            <div class="step bot">
+              <span class="k">1</span
+              ><span class="v"
+                ><b>Agent</b> sends
+                <span class="say">gh api … | python3 -c 'json.load(…)'</span></span
+              >
+            </div>
+            <div class="step you">
+              <span class="k">▶</span
+              ><span class="v"><b>Hook</b> denies it, with the save-to-a-file form</span>
+            </div>
+            <div class="step bot">
+              <span class="k">2</span
+              ><span class="v"
+                ><b>Retry</b> saves the output, parses the file, shows it on failure</span
+              >
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- install:start -->
+    <section class="install" data-viz-id="install-strip" data-label="how to install json-capture">
+      <style>
+        .install {
+          max-width: 820px;
+          margin: 26px auto 0;
+          padding: 12px 16px;
+          border: 1px solid #263040;
+          border-left: 3px solid var(--accent);
+          border-radius: 8px;
+          background: #0f141b;
+          font-family: var(--mono);
+        }
+        .install header {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          font-size: 12px;
+          font-weight: 600;
+          letter-spacing: 0.16em;
+          color: var(--accent);
+        }
+        .install button {
+          font: 12px var(--mono);
+          color: #9aa4b2;
+          background: none;
+          border: 1px solid #2f3846;
+          border-radius: 5px;
+          padding: 1px 8px;
+          cursor: pointer;
+        }
+        .install pre {
+          margin: 8px 0 0;
+          font: 13px/1.6 var(--mono);
+          color: #d7dde6;
+          white-space: pre-wrap;
+          word-break: break-word;
+        }
+        .install .l::before {
+          content: "$ ";
+          color: #5b6573;
+        }
+        .install .c {
+          color: #7ee787;
+        }
+        .install .f {
+          color: #d2a8ff;
+        }
+        .install .r {
+          color: #79c0ff;
+        }
+        .install p {
+          margin: 8px 0 0;
+          font-size: 12.5px;
+          color: #9aa4b2;
+        }
+        .install .why {
+          color: var(--warn);
+        }
+        .install .needs code,
+        .install .needs a {
+          display: inline-block;
+          padding: 0 7px;
+          border: 1px solid #2f3846;
+          border-radius: 5px;
+          color: #cfd6df;
+          text-decoration: none;
+        }
+        .install .needs a.man {
+          border-style: dashed;
+          color: var(--warn);
+        }
+      </style>
+      <header>
+        INSTALL<button
+          type="button"
+          onclick="
+            navigator.clipboard.writeText(this.closest('.install').querySelector('pre').innerText)
+          "
+        >
+          copy
+        </button>
+      </header>
+      <p class="why">
+        the full setup, run in a clone of
+        <a href="https://github.com/RascalTwo/ai-setup">RascalTwo/ai-setup</a>
+      </p>
+      <pre><span class="l"><span class="c">npm</span> ci</span>
+<span class="l"><span class="c">node</span> install.ts</span></pre>
+      <p class="needs">needs <code>node</code></p>
+    </section>
+    <!-- install:end -->
+    <div class="scroll-cue">↓ scroll</div>
+
+    <article class="dive">
+      <h2 data-beat="why">The error that explains the failure gets thrown away</h2>
+      <p>
+        Agents parse JSON from a command by piping it straight into Python. When the command prints
+        anything else (an HTML error page, an expired-login message, nothing), Python raises a
+        JSONDecodeError and the real output is gone. The agent then reruns blind or guesses. Dream
+        counted 118 of these tracebacks in 102 sessions, although AGENTS.md §9 already said to
+        capture output first.
+      </p>
+      <p class="m">
+        A rule the agent doesn't heed at that moment needs a check at that moment: a hook on the
+        Bash call.
+      </p>
+      <h2 data-beat="using">You don't invoke it</h2>
+      <ul>
+        <li>
+          <b>It runs on every Bash call</b> in Claude Code, after rtk and speedbump, and is silent
+          unless the command matches.
+        </li>
+        <li>
+          <b>On a match</b> the call is denied with a ready-made form: save stdout and stderr to a
+          file under <code>~/.agents/state/&lt;tool&gt;/</code>, parse the file, and print its first
+          500 bytes if parsing or the command fails.
+        </li>
+        <li>
+          <b>To test it:</b> <code>node --test tools/json-capture/json-capture.test.mjs</code>.
+        </li>
+      </ul>
+      <h2 data-beat="limits">What it won't do</h2>
+      <ul>
+        <li>
+          <b>It reads the command as text</b> with regular expressions, not a shell parser, so an
+          unusual shape can slip through or a harmless one be refused. The test pins the known
+          shapes.
+        </li>
+        <li>
+          <b>Only Python's json.load.</b> <code>| jq</code>, <code>| node</code> and
+          <code>| grep</code> pass; the same loss can happen there.
+        </li>
+        <li><b>Claude Code only.</b> Codex sessions don't run Claude Code hooks.</li>
+      </ul>
+      <h2 data-beat="where">Where it lives</h2>
+      <table class="where">
+        <tbody>
+          <tr>
+            <td>Integrates with</td>
+            <td>
+              Claude Code <code>PreToolUse</code> on <code>Bash</code>, in
+              <code>settings/claude-code/settings.json</code>.
+            </td>
+          </tr>
+          <tr>
+            <td>Requires</td>
+            <td><code>node</code>.</td>
+          </tr>
+          <tr>
+            <td>Its state</td>
+            <td>None. json-capture keeps nothing on disk.</td>
+          </tr>
+          <tr>
+            <td>Safe to delete?</td>
+            <td>Yes: remove its entry from the settings file, then the folder.</td>
+          </tr>
+        </tbody>
+      </table>
+      <h2 data-beat="how">One Bash call, end to end</h2>
+      <figure class="fig">
+        <svg viewBox="0 0 760 230" width="100%" role="img" aria-label="json-capture decision flow">
+          <defs>
+            <marker
+              id="ah"
+              viewBox="0 0 10 10"
+              refX="9"
+              refY="5"
+              markerWidth="7"
+              markerHeight="7"
+              orient="auto"
+            >
+              <path d="M0 0 L10 5 L0 10 z" fill="#58a6ff" />
+            </marker>
+          </defs>
+          <g data-viz-id="n-call" data-label="Bash call">
+            <rect
+              x="10"
+              y="80"
+              width="150"
+              height="70"
+              rx="8"
+              fill="none"
+              stroke="#58a6ff"
+              stroke-width="2"
+            />
+            <text x="85" y="110" text-anchor="middle" fill="#e6edf3" font-size="14">Bash call</text>
+            <text x="85" y="130" text-anchor="middle" fill="#8b949e" font-size="12">
+              the agent's command
+            </text>
+          </g>
+          <g data-viz-id="n-load" data-label="json.load on stdin?">
+            <rect
+              x="205"
+              y="80"
+              width="160"
+              height="70"
+              rx="8"
+              fill="none"
+              stroke="#58a6ff"
+              stroke-width="2"
+            />
+            <text x="285" y="110" text-anchor="middle" fill="#e6edf3" font-size="14">
+              json.load(stdin)?
+            </text>
+            <text x="285" y="130" text-anchor="middle" fill="#8b949e" font-size="12">
+              no → run as is
+            </text>
+          </g>
+          <g data-viz-id="n-producer" data-label="who feeds the pipe">
+            <rect
+              x="410"
+              y="80"
+              width="160"
+              height="70"
+              rx="8"
+              fill="none"
+              stroke="#d29922"
+              stroke-width="2"
+            />
+            <text x="490" y="110" text-anchor="middle" fill="#e6edf3" font-size="14">
+              who feeds the pipe?
+            </text>
+            <text x="490" y="130" text-anchor="middle" fill="#8b949e" font-size="12">
+              quotes, heredocs ignored
+            </text>
+          </g>
+          <g data-viz-id="n-deny" data-label="deny">
+            <rect
+              x="615"
+              y="20"
+              width="135"
+              height="70"
+              rx="8"
+              fill="none"
+              stroke="#f85149"
+              stroke-width="2"
+            />
+            <text x="682" y="50" text-anchor="middle" fill="#e6edf3" font-size="14">deny</text>
+            <text x="682" y="70" text-anchor="middle" fill="#8b949e" font-size="12">
+              curl, gh, node …
+            </text>
+          </g>
+          <g data-viz-id="n-allow" data-label="allow">
+            <rect
+              x="615"
+              y="140"
+              width="135"
+              height="70"
+              rx="8"
+              fill="none"
+              stroke="#3fb950"
+              stroke-width="2"
+            />
+            <text x="682" y="170" text-anchor="middle" fill="#e6edf3" font-size="14">allow</text>
+            <text x="682" y="190" text-anchor="middle" fill="#8b949e" font-size="12">
+              cat, echo, printf
+            </text>
+          </g>
+          <path d="M160 115 L205 115" stroke="#58a6ff" stroke-width="2" marker-end="url(#ah)" />
+          <path d="M365 115 L410 115" stroke="#58a6ff" stroke-width="2" marker-end="url(#ah)" />
+          <path d="M570 105 L615 60" stroke="#58a6ff" stroke-width="2" marker-end="url(#ah)" />
+          <path d="M570 125 L615 170" stroke="#58a6ff" stroke-width="2" marker-end="url(#ah)" />
+        </svg>
+      </figure>
+    </article>
+    <script type="module" src="/_kit/poster.js"></script>
+  </body>
+</html>

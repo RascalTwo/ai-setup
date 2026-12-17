@@ -1,0 +1,9 @@
+#!/bin/sh
+# A stand-in herdr: records its arguments to $HERDR_LOG and answers like the real CLI's JSON.
+echo "$*" >> "$HERDR_LOG"
+case "$1 $2" in
+  "workspace list") if [ -n "$HERDR_HAS_WS" ]; then echo '{"result":{"workspaces":[{"label":"other","workspace_id":"w1"},{"label":"OpenLive","workspace_id":"w9"}]}}'; else echo '{"result":{"workspaces":[]}}'; fi ;;
+  "workspace create") echo '{"result":{"root_pane":{"pane_id":"w9:p1"},"tab":{"tab_id":"w9:t1"},"workspace":{"workspace_id":"w9"}}}' ;;
+  "tab create") echo '{"result":{"root_pane":{"pane_id":"w9:p3"},"tab":{"tab_id":"w9:t3"}}}' ;;
+  *) echo '{"result":{}}' ;;
+esac

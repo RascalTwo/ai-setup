@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Wayfinder map</title>
+    <!-- An effort's plan stays on this machine. -->
+    <meta name="viz:posture" content="local" />
+    <meta name="viz:listed" content="unlisted" />
+    <meta name="viz:title" content="Wayfinder map" />
+    <meta name="viz:description" content="A Wayfinder effort, live: its tickets in time and dependency order, the ETA, and the questions waiting. Made by wayfinder-viz." />
+    <meta name="viz:tests" content="smoke: shows ticket files; the reader, layout and ETA are tested in the wayfinder-viz skill's own suite" />
+    <link rel="stylesheet" href="/_kit/viz-kit.css" />
+    <link rel="stylesheet" href="grill.css" />
+    <link rel="stylesheet" href="map.css" />
+  </head>
+  <body data-grill-late>
+    <!-- Everything above the questions is drawn from the effort's ticket files. Questions go in questions.html. -->
+    <header class="top">
+      <h1 id="title">Loading the map…</h1>
+      <p id="destination"></p>
+    </header>
+    <p id="error" role="alert" hidden></p>
+    <section id="eta" aria-label="How far along" data-viz-id="eta" data-label="ETA"></section>
+    <section id="map" aria-label="Map of tickets"></section>
+    <main id="questions"></main>
+    <dialog id="detail" closedby="any" aria-labelledby="detail-title"></dialog>
+    <script type="module" src="./app.js"></script>
+    <script src="grill.js"></script>
+    <script src="grill-expand.js"></script>
+  </body>
+</html>

@@ -1,0 +1,833 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>visual-diff-viz — did the PR build the page it promised?</title>
+    <meta name="viz:uid" content="v-199478fdf5b9" />
+    <meta name="viz:posture" content="public" />
+    <meta name="viz:listed" content="listed" />
+    <meta name="viz:title" content="visual-diff-viz" />
+    <meta
+      name="viz:description"
+      content="One web page from several sources (live site, PR preview, mockup), split into sections, with how much of each changed. Plain code, no AI."
+    />
+    <!-- viz:card=self — THIS page IS its own 1200×630 OG card; viz verify --og clips .og-card straight to og.auto.png. -->
+    <meta name="viz:card" content="self" />
+    <meta name="viz:page-kind" content="poster-dive" />
+    <link rel="stylesheet" href="/_kit/viz-kit.css" />
+    <link rel="stylesheet" href="/_kit/poster.css" />
+    <style>
+      :root {
+        --s: 1;
+      }
+      html,
+      body {
+        margin: 0;
+        background: var(--bg);
+      }
+      body {
+        overflow-x: hidden;
+      }
+      /* poster.css centres the 1200px card in an auto-width grid track, which grows to 1200px,
+         so on a phone the scaled card lands off-screen to the right. A track capped at the
+         viewport makes the centring overflow equally on both sides, which the scale then folds in. */
+      #fit {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      /* ── the card ── */
+      .og-card {
+        background:
+          radial-gradient(
+            820px 480px at 92% -8%,
+            color-mix(in srgb, var(--good) 15%, transparent),
+            transparent 60%
+          ),
+          radial-gradient(
+            760px 460px at -6% 110%,
+            color-mix(in srgb, var(--warn) 12%, transparent),
+            transparent 60%
+          ),
+          linear-gradient(160deg, #0b0f16, #0d1117 60%);
+        color: var(--text);
+        font-family: var(--sans);
+        display: grid;
+        grid-template-columns: 1fr 470px;
+        gap: 40px;
+        align-items: center;
+        padding: 56px 66px;
+      }
+      .og-card::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border: 1px solid var(--border);
+        pointer-events: none;
+      }
+      .eyebrow {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-family: var(--mono);
+        font-size: 14px;
+        letter-spacing: 0.14em;
+        color: var(--accent);
+        margin-bottom: 18px;
+      }
+      .eyebrow .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--accent);
+        box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 22%, transparent);
+      }
+      h1.hook {
+        font-size: 54px;
+        line-height: 1.05;
+        margin: 0 0 20px;
+        letter-spacing: -1.5px;
+        font-weight: 700;
+      }
+      h1.hook em {
+        font-style: normal;
+        color: var(--warn);
+      }
+      p.sub {
+        font-size: 19px;
+        line-height: 1.45;
+        color: var(--muted);
+        margin: 0 0 20px;
+        max-width: 520px;
+      }
+      p.sub b {
+        color: var(--text);
+        font-weight: 600;
+      }
+      .not {
+        font-size: 15px;
+        line-height: 1.5;
+        color: var(--muted);
+        margin: 0 0 22px;
+        max-width: 520px;
+        font-family: var(--mono);
+        border-left: 2px solid var(--border);
+        padding-left: 12px;
+      }
+      .not b {
+        color: var(--text);
+      }
+      .trigger {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-family: var(--mono);
+        font-size: 15px;
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-left: 3px solid var(--accent);
+        border-radius: 9px;
+        padding: 10px 15px;
+        color: var(--text);
+      }
+      .trigger span {
+        color: var(--muted);
+      }
+
+      /* the proof panel on the card: every number beside its baseline */
+      .proof {
+        background: color-mix(in srgb, var(--panel) 78%, transparent);
+        border: 1px solid var(--border);
+        border-top: 2px solid var(--good);
+        border-radius: 14px;
+        padding: 16px 18px 14px;
+      }
+      .proof .lbl {
+        font-family: var(--mono);
+        font-size: 12.5px;
+        letter-spacing: 0.12em;
+        color: var(--good);
+        margin-bottom: 12px;
+      }
+      .stat {
+        padding: 9px 0 11px;
+        border-top: 1px solid var(--border);
+      }
+      .stat .q {
+        font-size: 14px;
+        color: var(--text);
+        margin-bottom: 7px;
+      }
+      .stat .q i {
+        font-style: normal;
+        color: var(--muted);
+        font-size: 12.5px;
+      }
+      .row {
+        display: grid;
+        grid-template-columns: 104px 1fr 48px;
+        align-items: center;
+        gap: 10px;
+        font-family: var(--mono);
+        font-size: 12px;
+        margin-bottom: 4px;
+      }
+      .row .who {
+        color: var(--muted);
+      }
+      .row .track {
+        height: 9px;
+        border-radius: 99px;
+        background: color-mix(in srgb, var(--border) 70%, transparent);
+        overflow: hidden;
+      }
+      .row .fill {
+        height: 100%;
+        border-radius: 99px;
+      }
+      .row.me .fill {
+        background: var(--good);
+      }
+      .row.me .val {
+        color: var(--good);
+        font-weight: 700;
+      }
+      .row.base .fill {
+        background: var(--faint);
+      }
+      .row .val {
+        text-align: right;
+        color: var(--muted);
+      }
+
+      /* ── the dive (below the fold) ── */
+      .scroll-cue {
+        text-align: center;
+        color: var(--muted);
+        font-family: var(--mono);
+        font-size: 12px;
+        letter-spacing: 0.16em;
+        padding-top: 30px;
+      }
+      .dive {
+        max-width: 820px;
+        margin: 0 auto;
+        padding: 26px 28px 90px;
+      }
+      .dive h2 {
+        font-size: 12.5px;
+        text-transform: uppercase;
+        letter-spacing: 0.16em;
+        color: var(--accent);
+        margin: 40px 0 12px;
+        font-family: var(--mono);
+      }
+      .dive h2:first-of-type {
+        margin-top: 18px;
+      }
+      .dive p {
+        font-size: 16.5px;
+        line-height: 1.65;
+        color: var(--text);
+        margin: 0 0 14px;
+      }
+      .dive p.m {
+        color: var(--muted);
+      }
+      .dive ul,
+      .dive ol {
+        margin: 0 0 14px;
+        padding-left: 22px;
+      }
+      .dive li {
+        font-size: 16px;
+        line-height: 1.6;
+        margin-bottom: 9px;
+      }
+      .dive b {
+        color: #fff;
+      }
+      .dive code {
+        overflow-wrap: anywhere;
+      }
+      pre {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 11px;
+        padding: 16px 18px;
+        overflow-x: auto;
+        font-family: var(--mono);
+        font-size: 13.5px;
+        line-height: 1.6;
+        color: var(--text);
+        margin: 0 0 16px;
+      }
+      pre .c {
+        color: var(--muted);
+      }
+      .callout {
+        border-left: 3px solid var(--warn);
+        background: color-mix(in srgb, var(--warn) 8%, transparent);
+        border-radius: 0 10px 10px 0;
+        padding: 14px 18px;
+        margin: 0 0 16px;
+        font-size: 15.5px;
+        line-height: 1.6;
+      }
+      .callout b {
+        color: var(--warn);
+      }
+      /* ── poster standard: beat-4 table, beat-5 figure ── */
+      .dive h3 {
+        font-size: 17px;
+        color: #fff;
+        margin: 26px 0 10px;
+        font-weight: 600;
+      }
+      table.where {
+        border-collapse: collapse;
+        width: 100%;
+        margin: 0 0 16px;
+        font-size: 15px;
+      }
+      table.where td {
+        border-top: 1px solid var(--border);
+        padding: 10px 12px 10px 0;
+        vertical-align: top;
+        line-height: 1.55;
+      }
+      table.where td:first-child {
+        width: 150px;
+        color: var(--muted);
+        font-family: var(--mono);
+        font-size: 12.5px;
+        letter-spacing: 0.04em;
+        padding-right: 18px;
+      }
+      .scroll-x {
+        overflow-x: auto;
+        margin: 0 0 16px;
+      }
+      table.nums {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 15px;
+      }
+      table.nums th {
+        text-align: left;
+        font-family: var(--mono);
+        font-size: 12px;
+        font-weight: 400;
+        letter-spacing: 0.08em;
+        color: var(--muted);
+        padding: 0 12px 8px 0;
+      }
+      table.nums td {
+        border-top: 1px solid var(--border);
+        padding: 10px 12px 10px 0;
+        vertical-align: top;
+        line-height: 1.5;
+      }
+      table.nums td.r {
+        font-family: var(--mono);
+        color: var(--good);
+        white-space: nowrap;
+      }
+      table.nums td.r .b {
+        display: block;
+        color: var(--muted);
+      }
+      table.nums td.r {
+        width: 210px;
+      }
+      @media (max-width: 600px) {
+        table.where td:first-child {
+          width: 84px;
+          padding-right: 12px;
+        }
+        table.nums td.r {
+          width: 150px;
+        }
+      }
+      .fig {
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        background: var(--panel);
+        padding: 18px 20px 16px;
+        margin: 0 0 16px;
+      }
+      .fig .stage {
+        background: #0b0f16;
+        border: 1px solid var(--border);
+        border-radius: 11px;
+        padding: 16px 18px;
+        min-height: 190px;
+      }
+      .fig .lede {
+        font-size: 15.5px;
+        line-height: 1.55;
+        color: var(--text);
+        margin: 14px 0 0;
+        min-height: 46px;
+      }
+      .fig .lede b {
+        color: #fff;
+      }
+      .ctrl {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 9px;
+        margin-top: 13px;
+      }
+      .ctrl button {
+        font-family: var(--mono);
+        font-size: 13px;
+        color: var(--text);
+        background: #0b0f16;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 7px 13px;
+        cursor: pointer;
+      }
+      .ctrl button:hover {
+        border-color: var(--accent);
+        color: #fff;
+      }
+      .ctrl .pos {
+        font-family: var(--mono);
+        font-size: 12.5px;
+        color: var(--muted);
+        margin-left: 4px;
+      }
+      .ctrl .hint {
+        margin-left: auto;
+        font-family: var(--mono);
+        font-size: 11.5px;
+        color: var(--faint);
+      }
+      .foot {
+        margin-top: 50px;
+        padding-top: 22px;
+        border-top: 1px solid var(--border);
+        color: var(--muted);
+        font-size: 13.5px;
+        font-family: var(--mono);
+      }
+      .foot a {
+        color: var(--accent);
+        text-decoration: none;
+      }
+      .foot a:hover {
+        text-decoration: underline;
+      }
+
+      /* visual-diff-viz: section bars on the card, coloured by how much differs */
+      .row .fill.hi {
+        background: var(--danger);
+      }
+      .row .fill.mid {
+        background: var(--warn);
+      }
+      .row .fill.lo {
+        background: var(--good);
+      }
+      .row .val.only {
+        color: var(--warn);
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .dive pre {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      .row .who {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .row .track:empty {
+        visibility: hidden;
+      }
+      .proof .row {
+        grid-template-columns: 150px 1fr 52px;
+      }
+    </style>
+  </head>
+  <body class="og-poster og-poster-dive">
+    <div id="fit">
+      <div
+        class="og-card"
+        data-atom="visual-diff-viz"
+        data-viz-id="poster-card"
+        data-label="visual-diff-viz poster card"
+      >
+        <div>
+          <div class="eyebrow"><span class="dot"></span>OWNED SKILL · VISUAL-DIFF-VIZ</div>
+          <h1 class="hook">Did the PR build<br />the page it<br /><em>promised?</em></h1>
+          <p class="sub">
+            One page from every source you have, <b>live site, PR preview, mockup</b>, split into
+            into its sections, with how much of each one changed.
+          </p>
+          <p class="not">
+            No AI, no tokens: plain code and pixels.<br /><b>Same input, same answer.</b>
+          </p>
+          <div class="trigger"><span>say</span>&nbsp;"compare this page"</div>
+        </div>
+        <div
+          class="proof"
+          data-viz-id="card-proof"
+          data-label="one real redesign, section by section"
+        >
+          <div class="lbl">ONE REAL REDESIGN · BEFORE → AFTER</div>
+          <div class="stat">
+            <div class="q">% of pixels different, per section <i>(desktop)</i></div>
+            <div class="row">
+              <span class="who">Hero</span
+              ><span class="track"
+                ><span class="fill hi" style="width: 99.5%; display: block"></span></span
+              ><span class="val">99.5%</span>
+            </div>
+            <div class="row">
+              <span class="who">Web &amp; Mobile</span
+              ><span class="track"
+                ><span class="fill hi" style="width: 90.3%; display: block"></span></span
+              ><span class="val">90.3%</span>
+            </div>
+            <div class="row">
+              <span class="who">Our Solutions</span
+              ><span class="track"
+                ><span class="fill hi" style="width: 84.3%; display: block"></span></span
+              ><span class="val">84.3%</span>
+            </div>
+            <div class="row">
+              <span class="who">Featured posts</span
+              ><span class="track"
+                ><span class="fill mid" style="width: 37.5%; display: block"></span></span
+              ><span class="val">37.5%</span>
+            </div>
+            <div class="row">
+              <span class="who">Our Work</span
+              ><span class="track"
+                ><span class="fill lo" style="width: 1.5%; display: block"></span></span
+              ><span class="val">1.5%</span>
+            </div>
+            <div class="row">
+              <span class="who">Top of page</span
+              ><span class="track"
+                ><span class="fill lo" style="width: 0.5%; display: block"></span></span
+              ><span class="val">0.0%</span>
+            </div>
+          </div>
+          <div class="stat">
+            <div class="q">Sections only one side has <i>(new, or removed)</i></div>
+            <div class="row">
+              <span class="who">Design &amp; Build</span><span class="track"></span
+              ><span class="val only">after</span>
+            </div>
+            <div class="row">
+              <span class="who">Integrate &amp; Scale</span><span class="track"></span
+              ><span class="val only">after</span>
+            </div>
+            <div class="row">
+              <span class="who">Quality &amp; Trust</span><span class="track"></span
+              ><span class="val only">after</span>
+            </div>
+            <div class="row">
+              <span class="who">Footer CTA</span><span class="track"></span
+              ><span class="val only">before</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- install:start -->
+    <section
+      class="install"
+      data-viz-id="install-strip"
+      data-label="how to install visual-diff-viz"
+    >
+      <style>
+        .install {
+          max-width: 820px;
+          margin: 26px auto 0;
+          padding: 12px 16px;
+          border: 1px solid #263040;
+          border-left: 3px solid var(--accent);
+          border-radius: 8px;
+          background: #0f141b;
+          font-family: var(--mono);
+        }
+        .install header {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          font-size: 12px;
+          font-weight: 600;
+          letter-spacing: 0.16em;
+          color: var(--accent);
+        }
+        .install button {
+          font: 12px var(--mono);
+          color: #9aa4b2;
+          background: none;
+          border: 1px solid #2f3846;
+          border-radius: 5px;
+          padding: 1px 8px;
+          cursor: pointer;
+        }
+        .install pre {
+          margin: 8px 0 0;
+          font: 13px/1.6 var(--mono);
+          color: #d7dde6;
+          white-space: pre-wrap;
+          word-break: break-word;
+        }
+        .install .l::before {
+          content: "$ ";
+          color: #5b6573;
+        }
+        .install .c {
+          color: #7ee787;
+        }
+        .install .f {
+          color: #d2a8ff;
+        }
+        .install .r {
+          color: #79c0ff;
+        }
+        .install p {
+          margin: 8px 0 0;
+          font-size: 12.5px;
+          color: #9aa4b2;
+        }
+        .install .why {
+          color: var(--warn);
+        }
+        .install .needs code,
+        .install .needs a {
+          display: inline-block;
+          padding: 0 7px;
+          border: 1px solid #2f3846;
+          border-radius: 5px;
+          color: #cfd6df;
+          text-decoration: none;
+        }
+        .install .needs a.man {
+          border-style: dashed;
+          color: var(--warn);
+        }
+      </style>
+      <header>
+        INSTALL<button
+          type="button"
+          onclick="
+            navigator.clipboard.writeText(this.closest('.install').querySelector('pre').innerText)
+          "
+        >
+          copy
+        </button>
+      </header>
+      <pre><span class="l"><span class="c">npx</span> skills add <span class="r">RascalTwo/ai-setup</span> <span class="f">-g</span> <span class="f">-s</span> visual-diff-viz <span class="f">-s</span> viz</span></pre>
+      <p class="needs">
+        needs <code>node</code> <code>npm</code>
+        <a class="man" href="../rascal-ai-setup-tour/#manualTitle">Chrome</a>
+      </p>
+    </section>
+    <!-- install:end -->
+    <div class="scroll-cue">↓&nbsp;&nbsp;WHY IT EXISTS</div>
+
+    <div class="dive">
+      <h2 data-beat="why">Every comparison was a one-off</h2>
+      <p>
+        A designer hands over mockups, a PR rebuilds the page, and someone has to say whether the
+        two match. Each time, an agent wrote screenshot scripts, cropped sections by hand and built
+        a page to put them side by side. Three of those pages took an agent session each, and their
+        scripts were never kept, so the next PR started from nothing.
+      </p>
+      <p>
+        <b>visual-diff-viz</b> is that work as a tool: any page, any number of sources, section by
+        section, on this machine, with nothing for the AI to decide. The same captures always give
+        the same numbers.
+      </p>
+
+      <h2 data-beat="using">Say "compare this page"</h2>
+      <p>
+        The skill fires on "compare this page", "before and after of the page", "does the PR match
+        the mockup" or "what changed on the site". The agent makes a comparison, runs it and hands
+        over the page:
+      </p>
+      <pre><span class="c"># name it after the PR and page; a source is a URL base or a file</span>
+node compare.ts new pr-42-pricing --path /pricing/ \
+  mockup=~/mockup.html pr-42=https://preview.example.com/pr/42 live=https://www.example.com
+<span class="c"># capture what is due, build the page, open it</span>
+node compare.ts pr-42-pricing</pre>
+      <ul>
+        <li>
+          <b>Pick a view.</b> <i>side</i> by side and <i>flip</i> (click to show the next) take any
+          number of sources: tick them in the Show row, and drag a numbered chip (or Alt+←/→) to set
+          their order. <i>swipe</i> (drag the line across the picture) and <i>diff</i> (every pixel
+          that differs in red) take two: a Left picker at the left edge and a Right one at the
+          right. Each source keeps one colour throughout.
+        </li>
+        <li>
+          <b>Tick sections in the rail.</b> "Whole page" is every section, top to bottom. Each bar
+          is the % of that section that differs between the two sources compared (the first two
+          ticked, in side and flip), and "only in mockup" marks a section other sources lack.
+        </li>
+        <li>
+          <b>Setup</b> (the gear) shows and edits the comparison: sources, the page path, viewports
+          and heading pairs. Every source is captured once and kept; for a fresh capture after a
+          push, add the page again as a new source, as <code>pr-1904 v2</code>.
+        </li>
+        <li>
+          <b>Share</b> <code>&lt;name&gt;.html</code>: one file with every screenshot inside, that
+          opens with no server.
+        </li>
+      </ul>
+
+      <h2 data-beat="limits">What it doesn't do</h2>
+      <ul>
+        <li>
+          <b>It counts pixels; it doesn't read the page.</b> A section that moved sideways, or text
+          that reflowed, counts as changed. It aligns two sections by up to 24 px vertically, no
+          more.
+        </li>
+        <li>
+          <b>A redesign is all red.</b> When most of a section changed, the diff says so and points
+          you to side by side or swipe, which read a redesign better.
+        </li>
+        <li>
+          <b>It can't tell a broken preview from a real page.</b> A PR preview whose build failed
+          can answer with the site's own 404 page; it warns when a heading or title looks like one,
+          and the comparison is worthless until the source is fixed.
+        </li>
+        <li>
+          <b>Things that change on every load</b> (rotating posts, carousels) differ between
+          captures. Compare them by eye.
+        </li>
+        <li><b>Two widths only</b>: desktop at 1440 px and phone at 390 px.</li>
+        <li>
+          <b>The shared file is read only.</b> Setup needs this machine's API; the file shows the
+          setup but can't change it.
+        </li>
+        <li>
+          <b>No AI unless asked.</b> One step, writing a sentence per section into
+          <code>notes</code>, spends tokens, and only when you ask what changed.
+        </li>
+        <li>
+          <b>The bars take seconds.</b> Every section's diff runs in the page; on a long page they
+          fill one by one while the page stays usable.
+        </li>
+      </ul>
+
+      <h2 data-beat="where">What it needs, and what it keeps</h2>
+      <table class="where">
+        <tbody>
+          <tr>
+            <td>The skill</td>
+            <td>
+              <code>skills/visual-diff-viz/</code>: <code>SKILL.md</code>,
+              <code>scripts/compare.ts</code> (capture, build, export and the API),
+              <code>lib/sections.ts</code> and <code>lib/config.ts</code> (the rules, tested in
+              <code>tests/</code>), and <code>template/</code> (the viewer).
+            </td>
+          </tr>
+          <tr>
+            <td>Declared</td>
+            <td>
+              <code>kind: skill</code>, <code>state: true</code>,
+              <code>deletion-policy: retain</code>. No <code>integrates</code>.
+            </td>
+          </tr>
+          <tr>
+            <td>Requires</td>
+            <td>
+              The <code>viz</code> skill (its server shows the page; its
+              <code>puppeteer-core</code> drives Chrome), <code>node</code>, and Chrome installed.
+            </td>
+          </tr>
+          <tr>
+            <td>Its state</td>
+            <td>
+              <code>~/.agents/state/visual-diff-viz/&lt;name&gt;/</code>: <code>compare.json</code>,
+              <code>shots/</code> (the captures and <code>manifest.json</code>),
+              <code>still.png</code> for a PR, <code>stats.json</code> and the one-file
+              <code>&lt;name&gt;.html</code>. The policy is <b>retain</b>: a capture of a live site
+              can't be taken again once the site changes. The viewer page itself is the viz page
+              <code>visual-diff-&lt;name&gt;</code>, rebuilt on every run.
+            </td>
+          </tr>
+          <tr>
+            <td>Runs</td>
+            <td>
+              <code>compare.ts serve</code>, a local API on <code>127.0.0.1:5190</code>, started in
+              the background by a run when nothing answers there. It logs to
+              <code>serve.log</code> in the state folder.
+            </td>
+          </tr>
+          <tr>
+            <td>Decided in</td>
+            <td>
+              <code
+                >docs/adr/2026-11-22-compare-pages-in-the-browser-without-ai-and-export-them-ourselves.md</code
+              >
+              and
+              <code
+                >docs/adr/2026-11-22-edit-page-comparisons-from-the-viewer-through-a-local-api.md</code
+              >.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2 data-beat="how">From a URL to a bar in the rail</h2>
+      <p>
+        Everything below is plain code. A run of <code>compare.ts &lt;name&gt;</code>, or a press of
+        Save and rebuild in the viewer, goes through the same <code>cmdRun()</code>: the API only
+        calls it, one run at a time.
+      </p>
+
+      <div
+        class="fig"
+        data-viz-id="flow-figure"
+        data-label="stepper: one visual-diff-viz run, end to end"
+      >
+        <div class="stage" id="stage"></div>
+        <p class="lede" id="lede"></p>
+        <div class="ctrl">
+          <button id="prev" aria-label="previous step">‹ back</button>
+          <button id="play">▶ play</button>
+          <button id="next" aria-label="next step">next ›</button>
+          <span class="pos" id="pos"></span>
+          <span class="hint">← → arrow keys</span>
+        </div>
+      </div>
+
+      <h3>Why the pages aren't lined up</h3>
+      <p>
+        Each source shows its ticked sections top to bottom, exactly as its own page runs, with no
+        padding between them. Swipe, flip and diff therefore compare how the two pages really
+        scroll, blank space and all. The per-section bars don't depend on this: each one compares a
+        section with its own pair, wherever it sits.
+      </p>
+
+      <h3>Who may press the buttons</h3>
+      <p>
+        The API changes files and drives Chrome, so it answers changes only from the viz server's
+        own pages (<code>Origin: http://127.0.0.1:5180</code>); any other site gets a 403. A
+        comparison name can't climb out of the state folder, and a bad <code>compare.json</code> is
+        refused before anything is written.
+      </p>
+
+      <div class="foot">
+        Part of <a href="../rascal-ai-setup-tour/">Rascal's AI setup</a> · one atom, justifying its
+        own existence.
+      </div>
+    </div>
+
+    <script type="module" src="/_kit/poster.js"></script>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

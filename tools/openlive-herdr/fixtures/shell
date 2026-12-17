@@ -1,0 +1,6 @@
+#!/bin/sh
+# A stand-in login shell: `$SHELL -lc <cmd>`.
+case "$2" in
+  whence*) echo "$FAKE_CLAUDE" ;;
+  *) printf %s /fake/login/bin ;;
+esac

@@ -1,0 +1,1184 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Overlays — private skills on a public core, installed like the rest</title>
+    <meta name="viz:uid" content="v-a513989cec83" />
+    <meta name="viz:posture" content="public" />
+    <meta name="viz:listed" content="listed" />
+    <meta name="viz:title" content="overlays" />
+    <meta
+      name="viz:description"
+      content="An overlay is a private repo whose skills layer on the public core and install exactly like its own. The concept in full: why, when to make one, naming, wiring, contents, publishing and the strict checks."
+    />
+    <!-- viz:card=self — THIS page IS its own 1200×630 OG card; viz verify --og clips .og-card straight to og.auto.png. -->
+    <meta name="viz:card" content="self" />
+    <meta name="viz:page-kind" content="poster-dive" />
+    <link rel="stylesheet" href="/_kit/viz-kit.css" />
+    <link rel="stylesheet" href="/_kit/poster.css" />
+    <style>
+      :root {
+        --s: 1;
+      }
+      html,
+      body {
+        margin: 0;
+        background: var(--bg);
+      }
+      body {
+        overflow-x: hidden;
+      }
+      .og-card {
+        background:
+          radial-gradient(
+            820px 480px at 92% -8%,
+            color-mix(in srgb, var(--c4) 16%, transparent),
+            transparent 60%
+          ),
+          radial-gradient(
+            760px 460px at -6% 110%,
+            color-mix(in srgb, var(--c5) 13%, transparent),
+            transparent 60%
+          ),
+          linear-gradient(160deg, #0b0f16, #0d1117 60%);
+        color: var(--text);
+        font-family: var(--sans);
+        display: grid;
+        grid-template-columns: 1fr 496px;
+        gap: 36px;
+        align-items: center;
+        padding: 50px 58px;
+      }
+      .og-card::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border: 1px solid var(--border);
+        pointer-events: none;
+      }
+      .eyebrow {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-family: var(--mono);
+        font-size: 14px;
+        letter-spacing: 0.14em;
+        color: var(--c4);
+        margin-bottom: 16px;
+      }
+      .eyebrow .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--c4);
+        box-shadow: 0 0 0 5px color-mix(in srgb, var(--c4) 22%, transparent);
+      }
+      h1.hook {
+        font-size: 50px;
+        line-height: 1.05;
+        margin: 0 0 18px;
+        letter-spacing: -1.4px;
+        font-weight: 700;
+      }
+      h1.hook em {
+        font-style: normal;
+        color: var(--c5);
+      }
+      p.sub {
+        font-size: 18px;
+        line-height: 1.45;
+        color: var(--muted);
+        margin: 0 0 16px;
+        max-width: 470px;
+      }
+      p.sub b {
+        color: var(--text);
+        font-weight: 600;
+      }
+      .not {
+        font-size: 14.5px;
+        line-height: 1.5;
+        color: var(--muted);
+        margin: 0 0 18px;
+        max-width: 470px;
+        font-family: var(--mono);
+        border-left: 2px solid var(--border);
+        padding-left: 12px;
+      }
+      .not b {
+        color: var(--text);
+      }
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-family: var(--mono);
+        font-size: 14px;
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-left: 3px solid var(--c4);
+        border-radius: 9px;
+        padding: 9px 14px;
+        color: var(--text);
+      }
+
+      /* dive */
+      .scroll-cue {
+        text-align: center;
+        color: var(--muted);
+        font-family: var(--mono);
+        font-size: 12px;
+        letter-spacing: 0.16em;
+        padding-top: 30px;
+      }
+      .dive {
+        max-width: 820px;
+        margin: 0 auto;
+        padding: 26px 28px 90px;
+      }
+      .dive h2 {
+        font-size: 12.5px;
+        text-transform: uppercase;
+        letter-spacing: 0.16em;
+        color: var(--c4);
+        margin: 40px 0 12px;
+        font-family: var(--mono);
+      }
+      .dive h2:first-of-type {
+        margin-top: 18px;
+      }
+      .dive h3 {
+        font-size: 17px;
+        color: #fff;
+        margin: 26px 0 10px;
+        font-weight: 600;
+      }
+      .dive p {
+        font-size: 16.5px;
+        line-height: 1.65;
+        color: var(--text);
+        margin: 0 0 14px;
+      }
+      .dive p.m {
+        color: var(--muted);
+      }
+      .dive ul {
+        margin: 0 0 14px;
+        padding-left: 20px;
+      }
+      .dive li {
+        font-size: 16px;
+        line-height: 1.6;
+        margin-bottom: 9px;
+      }
+      .dive b {
+        color: #fff;
+      }
+      .dive code {
+        font-family: var(--mono);
+        font-size: 0.9em;
+        color: var(--c5);
+      }
+      pre {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 11px;
+        padding: 16px 18px;
+        overflow-x: auto;
+        font-family: var(--mono);
+        font-size: 13.5px;
+        line-height: 1.6;
+        color: var(--text);
+        margin: 0 0 16px;
+      }
+      pre .c {
+        color: var(--muted);
+      }
+      .callout {
+        border-left: 3px solid var(--warn);
+        background: color-mix(in srgb, var(--warn) 8%, transparent);
+        border-radius: 0 10px 10px 0;
+        padding: 14px 18px;
+        margin: 0 0 16px;
+        font-size: 15.5px;
+        line-height: 1.6;
+      }
+      .callout b {
+        color: var(--warn);
+      }
+      table.where {
+        border-collapse: collapse;
+        width: 100%;
+        margin: 0 0 16px;
+        font-size: 15px;
+      }
+      table.where td {
+        border-top: 1px solid var(--border);
+        padding: 10px 12px 10px 0;
+        vertical-align: top;
+        line-height: 1.55;
+      }
+      table.where td:first-child {
+        width: 150px;
+        color: var(--muted);
+        font-family: var(--mono);
+        font-size: 12.5px;
+        letter-spacing: 0.04em;
+        padding-right: 18px;
+      }
+
+      .fig {
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        background: var(--panel);
+        padding: 18px 20px 16px;
+        margin: 0 0 16px;
+      }
+      .fig .stage {
+        background: #0b0f16;
+        border: 1px solid var(--border);
+        border-radius: 11px;
+        padding: 16px 18px;
+        min-height: 190px;
+      }
+      .fig .lede {
+        font-size: 15.5px;
+        line-height: 1.55;
+        color: var(--text);
+        margin: 14px 0 0;
+        min-height: 46px;
+      }
+      .fig .lede b {
+        color: #fff;
+      }
+      .ctrl {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        margin-top: 13px;
+      }
+      .ctrl button {
+        font-family: var(--mono);
+        font-size: 13px;
+        color: var(--text);
+        background: #0b0f16;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 7px 13px;
+        cursor: pointer;
+      }
+      .ctrl button:hover {
+        border-color: var(--c5);
+        color: #fff;
+      }
+      .ctrl .pos {
+        font-family: var(--mono);
+        font-size: 12.5px;
+        color: var(--muted);
+        margin-left: 4px;
+      }
+      .ctrl .hint {
+        margin-left: auto;
+        font-family: var(--mono);
+        font-size: 11.5px;
+        color: var(--faint);
+      }
+      .foot {
+        margin-top: 50px;
+        padding-top: 22px;
+        border-top: 1px solid var(--border);
+        color: var(--muted);
+        font-size: 13.5px;
+        font-family: var(--mono);
+      }
+      .foot a {
+        color: var(--accent);
+        text-decoration: none;
+      }
+      .foot a:hover {
+        text-decoration: underline;
+      }
+
+      /* the card's figure: colour = audience, position = public below, private above */
+      .layers {
+        background: color-mix(in srgb, var(--panel) 86%, transparent);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 16px 18px 15px;
+        font-family: var(--mono);
+      }
+      .layers .cap {
+        display: flex;
+        justify-content: space-between;
+        font-size: 11px;
+        letter-spacing: 0.13em;
+        color: var(--c4);
+        margin-bottom: 12px;
+      }
+      .layers .cap span:last-child {
+        color: var(--faint);
+      }
+      .ov-row {
+        display: grid;
+        gap: 8px;
+      }
+      .ov {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        column-gap: 12px;
+        row-gap: 2px;
+        align-items: baseline;
+        border: 1px solid var(--col);
+        background: color-mix(in srgb, var(--col) 11%, transparent);
+        border-radius: 9px;
+        padding: 8px 11px 9px;
+        min-width: 0;
+      }
+      .ov code {
+        font-size: 12.5px;
+        color: #fff;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      .ov .who {
+        font-size: 11.5px;
+        line-height: 1.35;
+        color: #aab3bd;
+        grid-column: 1;
+      }
+      .ov .sk {
+        font-size: 11.5px;
+        color: var(--col);
+        line-height: 1.4;
+        text-align: right;
+        grid-column: 2;
+        grid-row: 1 / span 2;
+      }
+      .ov .lock {
+        display: inline-block;
+        width: 11px;
+        height: 11px;
+        vertical-align: -1px;
+        margin-right: 5px;
+      }
+      .o-org {
+        --col: var(--c4);
+      }
+      .o-g {
+        --col: var(--c5);
+      }
+      .o-i {
+        --col: var(--accent);
+      }
+      .drops {
+        text-align: center;
+        color: var(--muted);
+        font-size: 16px;
+        letter-spacing: 0.6em;
+        line-height: 1;
+        padding: 6px 0 4px 0.6em;
+      }
+      .wall {
+        display: flex;
+        justify-content: space-between;
+        border-top: 1.5px dashed var(--danger);
+        padding: 5px 0 0;
+        margin-bottom: 8px;
+        font-size: 11px;
+        letter-spacing: 0.1em;
+        color: var(--muted);
+      }
+      .wall b {
+        color: var(--danger);
+        font-weight: 600;
+      }
+      .core-slab {
+        border: 1px solid var(--good);
+        background: color-mix(in srgb, var(--good) 11%, transparent);
+        border-radius: 9px;
+        padding: 10px 12px;
+      }
+      .core-slab code {
+        font-size: 12.5px;
+        color: #fff;
+        font-weight: 600;
+      }
+      .core-slab span {
+        display: block;
+        font-size: 11.5px;
+        color: #aab3bd;
+        margin-top: 3px;
+        line-height: 1.4;
+      }
+      .flatten {
+        margin-top: 10px;
+        font-size: 12px;
+        line-height: 1.45;
+        color: #aab3bd;
+        border-left: 2px solid var(--c5);
+        padding-left: 10px;
+      }
+      .flatten b {
+        color: var(--text);
+      }
+      .layers .rule {
+        margin-top: 13px;
+        padding-top: 12px;
+        border-top: 1px solid var(--border);
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .layers .rule div {
+        font-size: 12px;
+        line-height: 1.5;
+        color: #aab3bd;
+      }
+      .layers .rule b {
+        display: block;
+        margin-bottom: 2px;
+        font-size: 12px;
+      }
+      .layers .rule .no b {
+        color: var(--danger);
+      }
+      .layers .rule .yes b {
+        color: var(--good);
+      }
+
+      /* dive extras */
+      .dive a {
+        color: var(--accent);
+        text-decoration: none;
+      }
+      .dive a:hover {
+        text-decoration: underline;
+      }
+      .fig:focus-within {
+        border-color: color-mix(in srgb, var(--c5) 55%, var(--border));
+      }
+
+      .sorter .picks {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        margin-bottom: 14px;
+      }
+      .sorter .picks button {
+        text-align: left;
+        font-family: var(--sans);
+        font-size: 14.5px;
+        color: var(--text);
+        background: #0b0f16;
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        padding: 9px 13px;
+        cursor: pointer;
+      }
+      .sorter .picks button:hover {
+        border-color: var(--c5);
+      }
+      .sorter .picks button[aria-pressed="true"] {
+        border-color: var(--c5);
+        background: color-mix(in srgb, var(--c5) 14%, #0b0f16);
+        color: #fff;
+      }
+      .sorter .repos {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 9px;
+      }
+      .repo {
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 10px 12px;
+        background: #0b0f16;
+        opacity: 0.72;
+        min-height: 84px;
+        transition:
+          opacity 0.15s,
+          border-color 0.15s;
+      }
+      .repo.hit {
+        opacity: 1;
+        border-color: var(--c5);
+        background: color-mix(in srgb, var(--c5) 12%, #0b0f16);
+      }
+      .repo .rn {
+        display: flex;
+        gap: 8px;
+        align-items: baseline;
+        flex-wrap: wrap;
+      }
+      .repo .rn code {
+        color: #fff;
+        font-size: 13px;
+      }
+      .repo .lock {
+        font-family: var(--mono);
+        font-size: 9.5px;
+        letter-spacing: 0.1em;
+        color: var(--faint);
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        padding: 1px 5px;
+      }
+      .repo.pub .lock {
+        color: var(--good);
+        border-color: color-mix(in srgb, var(--good) 50%, var(--border));
+      }
+      .repo .rw {
+        font-size: 13px;
+        color: var(--muted);
+        margin: 5px 0 6px;
+      }
+      .repo .slot code {
+        color: var(--c5);
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .sorter .why {
+        margin: 14px 0 0;
+        font-size: 15.5px;
+        line-height: 1.55;
+        min-height: 48px;
+      }
+
+      #flow {
+        width: 100%;
+        height: auto;
+        display: block;
+        background: #0b0f16;
+        border: 1px solid var(--border);
+        border-radius: 11px;
+        padding: 12px;
+        box-sizing: border-box;
+        aspect-ratio: 700 / 334;
+      }
+      #flow rect {
+        fill: var(--panel);
+        stroke: var(--border);
+        stroke-width: 1.2;
+      }
+      #flow path {
+        stroke: #30363d;
+        stroke-width: 1.4;
+      }
+      #flow .lit rect {
+        stroke: var(--c5);
+        fill: color-mix(in srgb, var(--c5) 12%, var(--panel));
+      }
+      #flow path.lit {
+        stroke: var(--c5);
+        stroke-width: 2;
+        marker-end: url(#ah-lit);
+      }
+      #flow .dim {
+        opacity: 0.7;
+      }
+      #flow path.dim {
+        opacity: 0.55;
+      }
+      #flow .nd {
+        display: block;
+        text-align: left;
+        font-family: var(--mono);
+        font-size: 10px;
+        line-height: 1.35;
+        color: var(--text);
+        padding: 6px 8px;
+        box-sizing: border-box;
+        height: 100%;
+        overflow-wrap: anywhere;
+      }
+      .nd b {
+        display: block;
+        color: #fff;
+        font-weight: 600;
+        font-size: 10.5px;
+      }
+      .nd i {
+        display: block;
+        font-style: normal;
+        color: var(--muted);
+        margin-top: 2px;
+      }
+      .nd u {
+        display: block;
+        text-decoration: none;
+        color: var(--c5);
+        margin-top: 9px;
+      }
+      .nd u + u {
+        margin-top: 3px;
+      }
+      .fig .rows {
+        margin-top: 12px;
+        background: #0b0f16;
+        border: 1px solid var(--border);
+        border-radius: 11px;
+        padding: 14px 16px 8px;
+        min-height: 150px;
+      }
+      .fig .st-t {
+        font-family: var(--mono);
+        font-size: 11px;
+        letter-spacing: 0.14em;
+        color: var(--c4);
+        margin-bottom: 8px;
+      }
+      .fig .row {
+        display: flex;
+        justify-content: space-between;
+        gap: 14px;
+        font-family: var(--mono);
+        font-size: 12.5px;
+        padding: 6px 0;
+        border-bottom: 1px solid var(--border);
+      }
+      .fig .row span:first-child {
+        color: var(--text);
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+      .fig .row .ok {
+        color: var(--good);
+        text-align: right;
+      }
+      .fig .row .bad {
+        color: var(--danger);
+        text-align: right;
+      }
+
+      .tree {
+        font-family: var(--mono);
+        font-size: 13.5px;
+        line-height: 1.5;
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 11px;
+        padding: 12px 16px;
+        margin: 0 0 16px;
+      }
+      .tree .t {
+        display: grid;
+        grid-template-columns: minmax(0, 340px) 1fr;
+        gap: 14px;
+        padding: 5px 0;
+        border-top: 1px solid var(--border);
+        align-items: baseline;
+      }
+      .tree .t:first-child {
+        border-top: 0;
+      }
+      .tree .t > span:first-child {
+        color: #fff;
+        overflow-wrap: anywhere;
+      }
+      .tree .t .d {
+        font-family: var(--sans);
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .tree .tag {
+        font-size: 9.5px;
+        letter-spacing: 0.1em;
+        border-radius: 4px;
+        padding: 1px 6px;
+        margin-right: 8px;
+        border: 1px solid;
+        font-family: var(--mono);
+      }
+      .tree .req {
+        color: var(--good);
+        border-color: color-mix(in srgb, var(--good) 55%, var(--border));
+      }
+      .tree .opt {
+        color: var(--faint);
+        border-color: var(--border);
+      }
+      .tree .ind {
+        padding-left: 18px;
+      }
+      @media (max-width: 640px) {
+        pre {
+          white-space: pre-wrap;
+          overflow-wrap: anywhere;
+        }
+        .sorter .repos {
+          grid-template-columns: 1fr;
+        }
+        .tree .t {
+          grid-template-columns: 1fr;
+          gap: 2px;
+        }
+      }
+    </style>
+  </head>
+  <body class="og-poster og-poster-dive">
+    <div id="fit">
+      <div
+        class="og-card"
+        data-atom="overlays"
+        data-viz-id="poster-card"
+        data-label="the overlays concept card"
+      >
+        <div>
+          <div class="eyebrow"><span class="dot"></span>THE CONCEPT · OVERLAYS</div>
+          <h1 class="hook">The core is public.<br />Some skills<br /><em>can't be.</em></h1>
+          <p class="sub">
+            An <b>overlay</b> is a private repo whose skills install <b>exactly like the core's</b>:
+            same installer, same manifest, same posters, same checks.
+          </p>
+          <p class="not">
+            The other two places for a private skill were <b>the public repo</b>, or
+            <b>a second installer</b> that drifts from the first.
+          </p>
+          <div class="chip">node install.ts --list</div>
+        </div>
+
+        <div
+          class="layers"
+          data-viz-id="layer-stack"
+          data-label="private overlays above the public core; colour is audience"
+        >
+          <div class="cap"><span>WHO CAN READ EACH LAYER</span><span>COLOUR = AUDIENCE</span></div>
+
+          <div class="ov-row">
+            <div class="ov o-org" data-viz-id="card-org" data-label="org overlay, ai-setup-acme">
+              <code
+                ><svg class="lock" viewBox="0 0 12 12" aria-hidden="true">
+                  <rect x="1.5" y="5.5" width="9" height="6" rx="1.2" fill="var(--col)" />
+                  <path
+                    d="M3.5 5.5V3.8a2.5 2.5 0 0 1 5 0V5.5"
+                    fill="none"
+                    stroke="var(--col)"
+                    stroke-width="1.3"
+                  /></svg
+                >ai-setup-acme</code
+              >
+              <div class="sk">acme-aws<br />acme-graph</div>
+              <div class="who">everyone at Acme Corp</div>
+            </div>
+            <div class="ov o-g" data-viz-id="card-globex" data-label="client overlay, globex">
+              <code
+                ><svg class="lock" viewBox="0 0 12 12" aria-hidden="true">
+                  <rect x="1.5" y="5.5" width="9" height="6" rx="1.2" fill="var(--col)" />
+                  <path
+                    d="M3.5 5.5V3.8a2.5 2.5 0 0 1 5 0V5.5"
+                    fill="none"
+                    stroke="var(--col)"
+                    stroke-width="1.3"
+                  /></svg
+                >ai-setup-acme-globex</code
+              >
+              <div class="sk">aws-creds-globex</div>
+              <div class="who">whoever may see Globex's details</div>
+            </div>
+            <div class="ov o-i" data-viz-id="card-initech" data-label="client overlay, initech">
+              <code
+                ><svg class="lock" viewBox="0 0 12 12" aria-hidden="true">
+                  <rect x="1.5" y="5.5" width="9" height="6" rx="1.2" fill="var(--col)" />
+                  <path
+                    d="M3.5 5.5V3.8a2.5 2.5 0 0 1 5 0V5.5"
+                    fill="none"
+                    stroke="var(--col)"
+                    stroke-width="1.3"
+                  /></svg
+                >ai-setup-acme-initech</code
+              >
+              <div class="sk">aws-creds-initech</div>
+              <div class="who">whoever may see Initech's details</div>
+            </div>
+          </div>
+          <div class="drops">↓↓↓</div>
+          <div class="wall">
+            <span><b>PRIVATE</b> · each in its own repo</span><span>PUBLIC · the core</span>
+          </div>
+
+          <div class="core-slab" data-viz-id="card-core" data-label="the public core, ai-setup">
+            <code>ai-setup</code>
+            <span>skills/ · the poster site · install.ts · the contract. Anyone may read it.</span>
+          </div>
+          <div class="flatten">
+            One installer links all of it into <b>one flat list of skills</b>. The agent never sees
+            which repo a skill came from.
+          </div>
+
+          <div class="rule">
+            <div class="yes">
+              <b>Same shape</b>A manifest, a poster, the same checks, whichever repo it lives in.
+            </div>
+            <div class="no">
+              <b>Never shared</b>No client's overlay is readable by another client, or by the org.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="scroll-cue">↓&nbsp;&nbsp;WHY IT EXISTS</div>
+
+    <div class="dive">
+      <h2 data-beat="why">Two bad places to put a private skill</h2>
+      <p>
+        A skill that knows one organisation's AWS accounts, or one client's hostnames, is useful and
+        cannot be public. This repo's poster site <b>is</b> public, and every skill here has a
+        poster. That left two places for such a skill, and both were bad.
+      </p>
+      <ul>
+        <li>
+          <b>In the core.</b> Then it is published, with its name, its poster and everything the
+          poster says.
+        </li>
+        <li>
+          <b>In a private repo with its own installer.</b> Then there are two installers, and the
+          second one drifts from the first the next time the manifest format changes.
+        </li>
+      </ul>
+      <p>
+        An <b>overlay</b> is the third place: a private repo with a <code>skills/</code> folder that
+        <em>this</em> repo's installer links exactly as it links its own. One installer, one
+        manifest format, nothing private in the public tree.
+      </p>
+      <p class="m">
+        Because the installer treats an overlay's skills as its own, an overlay skill is a
+        first-class member of the setup: it carries a manifest, has a poster, and passes the same
+        checks. The rules every overlay meets are in
+        <a href="https://github.com/RascalTwo/ai-setup/blob/main/docs/overlays.md"
+          ><code>docs/overlays.md</code></a
+        >; this page explains them and never replaces them.
+      </p>
+
+      <h2 data-beat="why">One overlay per client</h2>
+      <p>
+        An overlay exists so a skill lives with the right company. The organisation-wide overlay
+        holds the organisation's own skills and <b>no client's details</b>; each client gets an
+        overlay of its own, so no client's details sit beside another's. Who can read an overlay is
+        whoever can read the repo it is committed in.
+      </p>
+      <div class="callout">
+        <b>Separate folders keep details apart; the repo decides who reads them.</b> Put an overlay
+        in a repo whose readers may see everything in it, and say who they are in its
+        <code>audience</code>.
+      </div>
+
+      <h2 data-beat="using">Which repo does this skill belong in?</h2>
+      <p class="m">
+        Pick a skill. The fictional Acme Corp, and its clients Globex and Initech, stand in for any
+        organisation.
+      </p>
+
+      <div
+        class="fig sorter"
+        data-viz-id="sorter-figure"
+        data-label="sorter: pick a skill, see which repo it belongs in"
+      >
+        <div class="picks" id="sort-skills" role="group" aria-label="example skills"></div>
+        <div class="repos" id="sort-repos"></div>
+        <p class="why" id="sort-why"></p>
+      </div>
+
+      <h3>The names are a rule, not a habit</h3>
+      <ul>
+        <li>
+          An overlay is <code>ai-setup-&lt;org&gt;</code> or
+          <code>ai-setup-&lt;org&gt;-&lt;client&gt;</code>, and the <code>name</code> in its
+          <code>overlay.json</code> matches its folder.
+        </li>
+        <li>
+          A skill that is generic stays in the core. Its client-specific child goes in that client's
+          overlay, named <code>&lt;parent&gt;-&lt;client&gt;</code>: <code>aws-creds</code> in the
+          core, <code>aws-creds-globex</code> in <code>ai-setup-acme-globex</code>.
+        </li>
+      </ul>
+
+      <h2 data-beat="using">Putting one on a machine</h2>
+      <pre>
+<span class="c"># ~/.agents/overlays.json: a plain file of paths, on this machine only</span>
+{ "overlays": ["~/code/ai-setup-acme", "~/code/ai-setup-acme-globex"] }
+
+<span class="c"># link the core, then every overlay</span>
+node install.ts
+
+<span class="c"># each source, and the skills it contributes</span>
+node install.ts --list
+
+<span class="c"># add one overlay for this run only</span>
+node install.ts --overlay ~/code/ai-setup-acme</pre>
+      <p>
+        The list is machine-local because paths are, so it is not committed to this repo. It can be
+        a real file, or a symlink into a private repo if you want it versioned.
+        <code>--overlay</code> is for a one-off, and <code>--list</code> changes nothing.
+      </p>
+
+      <h2 data-beat="limits">What an overlay doesn't do</h2>
+      <ul>
+        <li>
+          <b>It does not publish from here.</b> Overlay content is never published from the core,
+          whose poster site is public. An overlay is committed in its own repo, and its posters
+          publish wherever that repo publishes, if anywhere. A poster that is only committed is
+          fine.
+        </li>
+        <li>
+          <b>It does not enforce its audience.</b> <code>audience</code> says who can read the
+          overlay: whoever can read its repo. A script can check that the field is written; whether
+          it is <em>right</em>, and who is given the repo, is a person's call.
+        </li>
+        <li>
+          <b>It does not travel with the repo.</b> <code>~/.agents/overlays.json</code> holds paths,
+          so a freshly cloned machine has no overlays until someone writes it. <code>--list</code>
+          is the guard: it flags any link that no listed source accounts for.
+        </li>
+        <li>
+          <b>It is not a second kind of thing.</b> No special format: a repo with a
+          <code>skills/</code> folder, plus the files the contract requires.
+        </li>
+        <li>
+          <b>The contract is silent on a name clash.</b> Sources are linked in order, core first, so
+          a later source's same-named skill quietly replaces an earlier one's link. That is how
+          <code>install.ts</code> behaves, not a rule anyone wrote down.
+        </li>
+      </ul>
+
+      <h2 data-beat="where">Where everything lives</h2>
+      <table class="where">
+        <tbody>
+          <tr>
+            <td>The contract</td>
+            <td>
+              <a href="https://github.com/RascalTwo/ai-setup/blob/main/docs/overlays.md"
+                ><code>docs/overlays.md</code></a
+              >
+              in the core. Where this page and it differ, the contract wins.
+            </td>
+          </tr>
+          <tr>
+            <td>An overlay</td>
+            <td>Its own private repo, committed there. Never in the core.</td>
+          </tr>
+          <tr>
+            <td>The list</td>
+            <td><code>~/.agents/overlays.json</code>, a file on the machine. In no repo here.</td>
+          </tr>
+          <tr>
+            <td>The links</td>
+            <td>
+              <code>~/.claude/skills/&lt;name&gt;</code>, and
+              <code>~/.agents/skills/&lt;name&gt;</code> when Codex is installed: symlinks into each
+              overlay's checkout, so an edit there is live. <b>Safe to delete</b>;
+              <code>node install.ts</code> makes them again.
+            </td>
+          </tr>
+          <tr>
+            <td>Its state</td>
+            <td>
+              <b>None of its own.</b> The checkout is the only thing worth keeping. The links
+              regenerate, and the list is the one fact not in git.
+            </td>
+          </tr>
+          <tr>
+            <td>Requires</td>
+            <td>
+              Node, to run <code>install.ts</code> and the checker. Nothing else; the overlay is
+              just files.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>What an overlay contains</h3>
+      <div
+        class="tree"
+        data-viz-id="overlay-tree"
+        data-label="the files of an overlay, required and optional"
+      >
+        <div class="t">
+          <span><span class="tag req">REQUIRED</span>overlay.json</span
+          ><span class="d">Its identity: name, description, audience, repo.</span>
+        </div>
+        <div class="t">
+          <span><span class="tag req">REQUIRED</span>README.md</span
+          ><span class="d"
+            >What it's for, who may read it, why it is separate from the core and from other
+            overlays.</span
+          >
+        </div>
+        <div class="t">
+          <span><span class="tag req">REQUIRED</span>skills/&lt;name&gt;/SKILL.md</span
+          ><span class="d"
+            >One folder per skill, each with a <code>rascaltwo-ai-setup</code> manifest, as in the
+            core.</span
+          >
+        </div>
+        <div class="t">
+          <span><span class="tag req">REQUIRED</span>viz-pages/overlay-&lt;name&gt;/</span
+          ><span class="d"
+            >The overlay's own poster: what it is for, who it is for, its skills.</span
+          >
+        </div>
+        <div class="t">
+          <span><span class="tag req">REQUIRED</span>viz-pages/skill-&lt;skill&gt;/</span
+          ><span class="d"
+            >A poster per skill, to the <a href="../poster-standard/">poster standard</a>.</span
+          >
+        </div>
+        <div class="t">
+          <span><span class="tag opt">OPTIONAL</span>skills-lock.json</span
+          ><span class="d">Third-party skills, restored as in the core.</span>
+        </div>
+        <div class="t">
+          <span><span class="tag opt">OPTIONAL</span>patches/</span
+          ><span class="d">External patches, reapplied after a restore.</span>
+        </div>
+        <div class="t">
+          <span><span class="tag opt">OPTIONAL</span>settings/codex/config-prefs.toml</span
+          ><span class="d">Codex prefs. An overlay's win over the core's.</span>
+        </div>
+        <div class="t">
+          <span><span class="tag opt">OPTIONAL</span>scripts/ · plans/</span
+          ><span class="d">Each meaning what it means in the core.</span>
+        </div>
+      </div>
+
+      <h3><code>overlay.json</code>, field by field</h3>
+      <pre>
+{
+  "name": "ai-setup-acme",
+  "description": "Acme Corp's skills: its AWS accounts, its data graph, its release process.",
+  "audience": "Everyone at Acme Corp",
+  "repo": "https://github.com/acme/ai-snippets"
+}</pre>
+      <ul>
+        <li><code>name</code> matches the overlay's folder name.</li>
+        <li><code>description</code> is one sentence: what its skills are for.</li>
+        <li>
+          <code>audience</code> says who can read it: whoever can read the repo it is committed in.
+        </li>
+        <li>
+          <code>repo</code> is where it is committed. Optional only while it is not committed
+          anywhere yet.
+        </li>
+      </ul>
+
+      <h2 data-beat="where">Publishing: from here, never</h2>
+      <p>
+        Overlay content is never published from this repo. The core's poster site is public and an
+        overlay is private by definition, so an overlay lives in its own repo and its posters go
+        wherever <em>that</em> repo publishes, if anywhere. This is also why this page uses a
+        fictional Acme Corp: the real overlays can't appear in the repo that documents the idea.
+      </p>
+
+      <h2 data-beat="how">From a list of paths to links on disk</h2>
+      <p class="m">
+        What one <code>node install.ts</code> does with overlays, step by step. Click the figure,
+        then use the arrow keys, or the buttons.
+      </p>
+
+      <div
+        class="fig"
+        id="fig-flow"
+        tabindex="0"
+        data-viz-id="flow-figure"
+        data-label="stepper: how install.ts uses the overlays list"
+      >
+        <svg
+          id="flow"
+          viewBox="0 0 700 334"
+          role="img"
+          aria-label="sources flow into install.ts, which writes links, prefs and a report"
+        ></svg>
+        <div class="rows"></div>
+        <p class="lede"></p>
+        <div class="ctrl">
+          <button class="prev" aria-label="previous step">‹ back</button>
+          <button class="play">▶ play</button>
+          <button class="next" aria-label="next step">next ›</button>
+          <span class="pos"></span>
+          <span class="hint">← → when focused</span>
+        </div>
+      </div>
+
+      <h3>The core is just the first root</h3>
+      <p>
+        There is no special path for overlays. <code>install.ts</code> builds one list,
+        <code>[core, …overlays]</code>, and every step that matters walks it: linking skills,
+        merging prefs, restoring locks, printing <code>--list</code>. That is why an overlay needs
+        no installer of its own, and why it can't fall behind this one.
+      </p>
+
+      <h3>Links, not copies</h3>
+      <p>
+        A skill becomes a symlink from <code>~/.claude/skills/&lt;name&gt;</code> to the folder in
+        its source checkout. Edit a skill in an overlay and the change is live in the next session,
+        with no publish step in between. Skills marked <code>personal: true</code> are skipped on a
+        machine that hasn't opted in, whichever repo they come from.
+      </p>
+
+      <h3>Why prefs are merged, and the overlay wins</h3>
+      <p>
+        Codex's <code>config.toml</code> mixes user preferences with tables Codex manages itself, so
+        it can't be a symlink. The installer merges each root's
+        <code>settings/codex/config-prefs.toml</code> in order, later over earlier, and writes the
+        result above the file's first table. A value the public core must not carry (a personal or
+        dangerous setting) lives in an overlay, and wins.
+      </p>
+
+      <h3>One lock per root</h3>
+      <p>
+        <code>skills-lock.json</code> is the skills CLI's record of the third-party skills to
+        restore, and <code>patches/</code> are the local edits reapplied after. Each root keeps its
+        own, so an overlay's third-party skills and their patches never enter the core's lock.
+      </p>
+
+      <h2 data-beat="how">The strict checks</h2>
+      <p class="m">
+        What <code>node scripts/check-overlays.ts</code> does. The rows are illustrative: an Acme
+        overlay passing, plus one failure in each place a check can bite.
+      </p>
+
+      <div
+        class="fig"
+        id="fig-check"
+        tabindex="0"
+        data-viz-id="check-figure"
+        data-label="stepper: what check-overlays does on one run"
+      >
+        <div class="rows"></div>
+        <p class="lede"></p>
+        <div class="ctrl">
+          <button class="prev" aria-label="previous step">‹ back</button>
+          <button class="play">▶ play</button>
+          <button class="next" aria-label="next step">next ›</button>
+          <span class="pos"></span>
+          <span class="hint">← → when focused</span>
+        </div>
+      </div>
+
+      <h3>Why it has two homes</h3>
+      <p>
+        The checker runs in this repo's pre-commit, when a staged file touches the overlay
+        machinery, and in each overlay's own pre-commit. One side changing the rules, or the other
+        side drifting from them, is caught at a commit rather than found in use. It fails on any
+        problem; there are no warnings to ignore.
+      </p>
+      <div class="callout">
+        <b>It checks structure.</b> A passing run says the contract's files are there and well
+        formed. It cannot say the audience is the right one, or that nothing sensitive crept into
+        the core. Those stay a human's job.
+      </div>
+
+      <div class="foot">
+        Part of <a href="../rascal-ai-setup-tour/">Rascal's AI setup</a> · the contract is
+        <a href="https://github.com/RascalTwo/ai-setup/blob/main/docs/overlays.md"
+          >docs/overlays.md</a
+        >
+        · every skill poster follows the <a href="../poster-standard/">poster standard</a>.
+      </div>
+    </div>
+
+    <script type="module" src="/_kit/poster.js"></script>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
